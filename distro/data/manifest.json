@@ -1,0 +1,169 @@
+{
+  "short_name": "Thermostat",
+  "name": "Diesel Heater Thermostat",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "type": "image/x-icon",
+      "sizes": "48x48"
+    },
+		{
+      "src": "/apple-touch-icon.png",
+      "type": "image/png",
+      "sizes": "180x180"
+    },
+		{
+      "src": "/icons-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "/startup-screen.jpg",
+      "type": "image/png",
+      "sizes": "640x1136"
+    },
+		{
+      "src": "/clock.png",
+      "type": "image/png",
+      "sizes": "288x288"
+    },
+		{
+      "src": "/control.png",
+      "type": "image/png",
+      "sizes": "288x288"
+    },
+		{
+      "src": "/dwnBtn.png",
+      "type": "image/png",
+      "sizes": "288x288"
+    },
+		{
+      "src": "/favicon-16x16.png",
+      "type": "image/png",
+      "sizes": "16x16"
+    },
+		{
+      "src": "/favicon-32x32.png",
+      "type": "image/png",
+      "sizes": "32x32"
+    },
+		{
+      "src": "/offBtn.png",
+      "type": "image/png",
+      "sizes": "288x288"
+    },
+		{
+      "src": "/offBtnOk.png",
+      "type": "image/png",
+      "sizes": "288x288"
+    },
+		{
+      "src": "/onBtn.png",
+      "type": "image/png",
+      "sizes": "288x288"
+    },
+		{
+      "src": "/diesel/onBtnOk.png",
+      "type": "image/png",
+      "sizes": "288x288"
+    },
+		{
+      "src": "/diesel/setting.png",
+      "type": "image/png",
+      "sizes": "288x288"
+    },
+		{
+      "src": "/diesel/start.png",
+      "type": "image/png",
+      "sizes": "288x288"
+    },
+		{
+      "src": "/stop.png",
+      "type": "image/png",
+      "sizes": "288x288"
+    },
+		{
+      "src": "/temperature.png",
+      "type": "image/png",
+      "sizes": "288x288"
+    },
+		{
+      "src": "/upBtn.png",
+      "type": "image/png",
+      "sizes": "288x288"
+    },
+		{
+      "src": "/upDwnBtnOk.png",
+      "type": "image/png",
+      "sizes": "288x288"
+    }
+  ],
+  "id": "/",
+  "start_url": "/",
+  "background_color": "#000000",
+  "display_override": ["window-control-overlay", "minimal-ui"],
+  "display": "fullscreen",
+  "scope": "/",
+  "theme_color": "#000000",
+  "shortcuts": [
+    {
+      "name": "Temperature Controls",
+      "short_name": "Thermostat",
+      "description": "Control panel for thermostat",
+      "url": "/",
+      "icons": [{ "src": "/icons-192.png", "sizes": "192x192" },{"src": "/apple-touch-icon.png", "sizes": "180x180"}]
+    },
+    {
+      "name": "Settings",
+      "short_name": "Settings",
+      "description": "Set up network and preferences",
+      "url": "/settings.html",
+      "icons": [{ "src": "/icons-192.png", "sizes": "192x192" }]
+    },
+		{
+      "name": "Time Setup",
+      "short_name": "Time",
+      "description": "Set time manually",
+      "url": "/time.html",
+      "icons": [{ "src": "/icons-192.png", "sizes": "192x192" }]
+    },
+		{
+      "name": "Time Zone Zetup",
+      "short_name": "Time",
+      "description": "Set time zone",
+      "url": "/timezone.html",
+      "icons": [{ "src": "/icons-192.png", "sizes": "192x192" }]
+    },
+		{
+      "name": "Norwegian Language",
+      "short_name": "Norwegian",
+      "description": "Language translation file",
+      "url": "/language-nb-NO.json"
+    },
+		{
+      "name": "German Language",
+      "short_name": "German",
+      "description": "Language translation file",
+      "url": "/language-de-DE.json"
+    },
+		{
+      "name": "French Language",
+      "short_name": "French",
+      "description": "Language translation file",
+      "url": "/language-fr-FR.json"
+    },
+		{
+      "name": "Swedish Language",
+      "short_name": "Swedish",
+      "description": "Language translation file",
+      "url": "/language-sv-SE.json"
+    },
+		{
+      "name": "Default Language",
+      "short_name": "Default",
+      "description": "Language translation file",
+      "url": "/language-xx-XX.json"
+    }
+  ],
+  "description": "Temperature Control with WiFi for Diesel Heater."
+}
