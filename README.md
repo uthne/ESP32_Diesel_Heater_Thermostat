@@ -14,4 +14,4 @@ The main interface for monitoring, controlling and setting up the thermostat are
 
 A short press on button number 5, normally the button placed in the center will display the name of the network, password and IP-address on the small OLED screen.
 
-The thermostat is in principle a relatively simple function. You set your desired temperature and allowed temperature swing in Celsius or Fahrenheit, and activate the thermostat. The thermostat will start and stop the heater automatically when needed 
+The thermostat is in principle a relatively simple function. You set your desired temperature and allowed temperature swing in Celsius or Fahrenheit, and activate the thermostat. The thermostat will start and stop the heater automatically when needed.
