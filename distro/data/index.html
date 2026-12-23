@@ -1,0 +1,1421 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Diesel Heater</title>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1 user-scalable=0"
+    />
+    <meta
+      name="theme-color"
+      media="(prefers-color-scheme: dark)"
+      content="black"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="icon" href="favicon.ico" type="image/x-icon" />
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+    <link rel="apple-touch-startup-image" href="startup-screen.jpg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png" />
+    <link rel="manifest" href="manifest.json" />
+    <style>
+      /* Define colors for use in css and javascript */
+      @property --background-color {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #000;
+      }
+      @property --text-color {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #fff;
+      }
+      @property --btn-text-dark {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #000;
+      }
+      @property --btn-text-light {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #fff;
+      }
+      @property --warning-color {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #f00;
+      }
+      @property --warm-color {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #c00;
+      }
+      @property --cold-color {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #4690DA;
+      }
+      @property --gauge-from {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #69f;
+      }
+      @property --gauge-to {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #f00;
+      }
+      @property --gauge-needle {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #948;
+      }
+      @property --green-color {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #090;
+      }
+      @property --light-gray {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #999;
+      }
+      @property --medium-gray {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #666;
+      }
+      @property --medium-dark-gray {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #444;
+      }
+      @property --dark-gray {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #222;
+      }
+      @property --glow-red {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #710303;
+      }
+      @property --glow-purple {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #622B57;
+      }
+      @property --glow-blue {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #4067B3;
+      }
+      svg.minus, svg.pluss, svg.cross {
+        width: 50px;
+        height: 50px;
+        viewBox 0 0 50px 50px;
+
+      }
+      svg .softback {
+        fill: var(--background-color);
+        stroke: rgb(255 255 255 / 30%);
+        stroke-width: 1
+      }
+      svg .back {
+        fill: var(--background-color);
+        stroke: var(--text-color);
+        stroke-width: 1
+      }
+      svg .softsign {
+        fill: none;
+        stroke: rgb(255 255 255 / 80%);
+        stroke-width: 1;
+        stroke-linecap: round
+      }
+      svg .sign {
+        fill: none;
+        stroke: var(--text-color);
+        stroke-width: 3;
+        stroke-linecap: round
+      }
+      svg .back:active {
+        fill: var(--warm-color);
+        transform: scale(0.9);
+        transform-origin: 50% 50%;
+      }
+
+      :root {
+        --led-on-color: var(--medium-dark-gray);
+        --led-off-color: var(--dark-gray);
+      }
+      body {
+        font-family: ui-sans-serif, system-ui, sans-serif;
+        background: var(--background-color);
+        color: var(--text-color);
+        padding: 2rem;
+      }
+      h1, h2, h3, h4, p {
+        font-family: ui-sans-serif, system-ui, sans-serif;
+        font-weight: 200;
+      }
+      small {
+        color: var(--light-gray);
+      }
+      ul {
+        color: var(--text-color);
+      }
+      .text-red {
+        color: var(--warning-color);
+      }
+      .small {
+        margin-top: 0;
+        font-size: 0.7em;
+      }
+      #heater-text {
+        margin-bottom: 0;
+      }
+
+      .container {
+        width: 100%;
+        display: grid;
+        grid-template-columns: auto 300px auto;
+        grid-template-rows: auto auto auto;
+        gap: 0px 0px;
+      }
+      .lmargin {
+        grid-area: 1 / 1 / 2 / 2;
+      }
+      .rmargin {
+        grid-area: 1 / 3 / 2 / 4;
+      }
+      .gauge-display {
+        grid-area: 1 / 2 / 2 / 3;
+      }
+      .info-display {
+        grid-area: 2 / 2 / 3 / 3;
+      }
+      .control-display {
+        grid-area: 3 / 2 / 4 / 3;
+      }
+      .lmargin-full {
+        grid-area: 1 / 1 / 4 / 2;
+      }
+      .rmargin-full {
+        grid-area: 1 / 3 / 4 / 4;
+      }
+      .info-display p, .control-display p, .info-display h2, .control-display h2 {
+        text-align: center;
+      }
+
+      .popup {
+        width: min(310px, calc(100vw - 90px));
+        position: fixed;
+        top: 2rem;
+        left: 50%;
+        transform: translate(-50%, 0);
+        padding: 0 20px 28px 20px;
+        color: white;
+        text-align: center;
+        background: rgb(0 0 0 / 15%);
+        border: 1px solid rgb(255 255 255 / 30%);
+        border-radius: 16px;
+        box-shadow: 0 8px 32px rgb(0 0 0 / 25%);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        z-index: 1002;
+        align-content: center;
+        display: none;
+      }
+      .overlay {
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100%;
+        position: fixed;
+        place-items: center;
+        background: rgb(0 0 0 / 40%);
+        z-index: 1001;
+        display: none;
+      }
+      .close-btn {
+        width: 50px;
+        height: 50px;
+        background: none;
+        border: none;
+        display: block;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        position: absolute;
+        top: -20px;
+        right: -15px;
+      }
+      .std-btn {
+        height: 40px;
+        min-width: 100px;
+        font-size: 16px;
+        padding-left: 30px;
+        padding-right: 30px;
+        outline: none;
+        border: none;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        position: relative;
+      }
+      .btn-blue {
+        background: var(--cold-color);
+        color: var(--btn-text-light);
+      }
+      .btn-blue:active {
+        background: #4690DA;
+        color: var(--btn-text-light);
+      }
+      .btn-red {
+        background: var(--warm-color);
+        color: var(--btn-text-light);
+      }
+      .btn-red:active {
+        background: #f00;
+        color: var(--btn-text-light);
+      }
+      .btn-green {
+        background: var(--green-color);
+        color: var(--btn-text-light);
+      }
+      .btn-green:active {
+        background: #0c0;
+        color: var(--btn-text-light);
+      }
+      .btn-gray, .std-btn:disabled {
+        background: #888 !important;
+        color: #555;
+      }
+      .disabled-btn {
+        opacity: 0.3;
+      }
+      .btn4top {
+        margin-top: 4px;
+      }
+      .btn4left{
+        margin-left: 4px;
+      }
+      .btn-200wide {
+        width: 200px;
+      }
+      .hidden-btn {
+        display: none;
+      }
+      #reload-btn {
+        position: absolute;
+        top: 5px;
+        left: 5px;
+        width: 32px;
+        height: 32px;
+      }
+      #reload-btn img {
+        width: 32px;
+        height: 32px;
+      }
+      #scan {
+        border-radius: 7px 0 0 0;
+      }
+      #send {
+        border-radius: 0 7px 0 0;
+      }
+      #delete {
+        border-radius: 0 0 0 7px;
+      }
+      #restart {
+        border-radius: 0 0 7px 0;
+      }
+      .soft {
+        border-radius: 7px;
+      }
+      .soft-top {
+        border-radius: 7px 7px 0 0;
+      }
+      .soft-bottom {
+        border-radius: 0 0 7px 7px;
+      }
+      .pb-sk {
+        box-sizing: border-box;
+        width: min(100%, 300px);
+        padding: 0px 30px;
+      }
+      .pb-sk__list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .pb-sk__item {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 6px 12px;
+        padding: 0;
+      }
+      .pb-sk__bar {
+        grid-column: 1/ -1;
+        height: 8px;
+        background: linear-gradient(
+          to right, 
+          var(--led-on-color) calc(var(--pb-sk-n) / var(--divide) * 100%), 
+          var(--led-off-color) 0
+        );
+        -webkit-mask: repeating-linear-gradient(
+          to right, 
+          #000 0 calc(100% / var(--divide) - 4px), 
+          transparent 0 calc(100% / var(--divide))
+        );
+        mask: repeating-linear-gradient(
+          to right, #000 0 calc(100% / var(--divide) - 4px), 
+          transparent 0 calc(100% / var(--divide))
+        );
+        -webkit-mask-size: calc(100% + 4px) 100%;
+        mask-size: calc(100% + 4px) 100%;
+      }
+
+      .number-input {
+        width: 100%;
+        height: 80px;
+        box-sizing: border-box;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .round-btn {
+        width: 75px;
+        height: 50px;
+        background: none;
+        outline: none;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        position: relative;
+      }
+      .value {
+        flex-grow: 1;
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+      }
+      .number {
+        flex-grow: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 70px;
+        font-weight: 200;
+      }
+      .text {
+        font-size: 16px;
+        font-weight: 200;
+        letter-spacing: 1px;
+      }
+
+      .tools img {
+        width: 80px;
+        cursor: pointer;
+      }
+      .tools {
+        position: absolute;
+        left: 0;
+        bottom: 40px;
+        width: 100%;
+        display: grid;
+        grid-template-columns: auto minmax(60px, 100px) minmax(60px, 100px) minmax(60px, 100px) auto;
+        grid-template-rows: auto;
+        gap: 0px 8px;
+        grid-template-areas: "toollmarg temp-tool start-tool set-tool toolrmarg";
+      }
+      .toollmarg {
+        grid-area: toollmarg;
+        text-align: center;
+      }
+      .temp-tool {
+        grid-area: temp-tool;
+        text-align: center;
+      }
+      .set-tool {
+        grid-area: set-tool;
+        text-align: center;
+      }
+      .start-tool {
+        grid-area: start-tool;
+        text-align: center;
+      }
+      .stop-tool {
+        grid-area: stop-tool;
+        text-align: center;
+      }
+      .toolrmarg {
+        grid-area: toolrmarg;
+        text-align: center;
+      }
+
+      @keyframes blink {
+        0% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0;
+        }
+        100% {
+          opacity: 1;
+        }
+      }
+      .blink-text {
+        animation: blink 1s infinite;
+      }
+
+      .temperature {
+      --analog-gauge-bdw: 5cqi;
+      --analog-gauge-bg: var(--gauge-from), var(--gauge-to) var(--analog-gauge-range), #0000 0 var(--analog-gauge-range);
+      --analog-gauge-segments: 8;
+      --analog-gauge-needle-bg: var(--gauge-needle);
+      }
+      .temp-scale {
+        position: absolute;
+        width: 300px;
+        text-align: center;
+        top: 130px;
+        font-size: 1em;
+        color: var(--medium-gray);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="lmargin-full"></div>
+      <div class="gauge-display">
+        <div class="temp-scale" id="temp-scale">CELSIUS</div>
+        <analog-gauge
+          id="temp-gauge"
+          value="20.5"
+          suffix="&deg;"
+          min="18"
+          max="22"
+          min-label="START"
+          max-label="STOP"
+          class="temperature"
+          values="5"
+        ></analog-gauge>
+      </div>
+      <div class="info-display">
+        <div class="pb-sk hidden-btn" id="heat-monitor">
+          <ul class="pb-sk__list">
+            <li
+              class="pb-sk__item"
+              id="heat-setting"
+              style="--pb-sk-n: 5; --divide: 8"
+            ><span class="pb-sk__bar" aria-hidden="true"></span>
+            </li>
+          </ul>
+        </div>
+        <h2 id="heater-text" class="">STOPPED</h2>
+        <p class="small" id="time-stamp">&nbsp;</p>
+        <p id="mode-text">Thermostat is not active.</p>
+        <p id="info-text"></p>
+      </div>
+      <div class="control-display">
+      <p> </p>
+      </div>
+      <div class="rmargin-full"></div>
+    </div>
+    <div class="overlay" id="overlay">
+      <div class="popup" id="temp-popup">
+        <img src="temperature.png" width="96" height="96" alt="" />
+        <h3 id="temp-head-1">Set the temperature</h3>
+        <div
+          id="temp-input"
+          class="number-input"
+          min="10"
+          max="40"
+          step="1"
+          value="22"
+        >
+          <button type="button" class="round-btn" onclick="temp_decrease()"
+            ><svg class="minus">
+              <path
+                class="back"
+                d="M25 0.5 A24.5 24.5 0 1 1 25 49.5 A24.5 24.5 0 1 1 25 0.5 Z"
+              />
+              <path class="sign" d="M15 25 H35" /></svg
+          ></button>
+          <div class="value">
+            <span id="temp-number" class="number">1</span>
+          </div>
+          <button type="button" class="round-btn" onclick="temp_increase()"
+            ><svg class="pluss">
+              <path
+                class="back"
+                d="M25 0.5 A24.5 24.5 0 1 1 25 49.5 A24.5 24.5 0 1 1 25 0.5 Z"
+              />
+              <path class="sign" d="M25 15 V35 M15 25 H35" /></svg
+          ></button>
+        </div>
+        <h3 id="temp-head-2">Set temperature swing</h3>
+        <div
+          id="swing-input"
+          class="number-input"
+          min="2"
+          max="16"
+          step="1"
+          value="4"
+        >
+          <button type="button" class="round-btn" onclick="swing_decrease()"
+            ><svg class="minus">
+              <path
+                class="back"
+                d="M25 0.5 A24.5 24.5 0 1 1 25 49.5 A24.5 24.5 0 1 1 25 0.5 Z"
+              />
+              <path class="sign" d="M15 25 H35" /></svg
+          ></button>
+          <div class="value">
+            <span id="swing-number" class="number">1</span>
+          </div>
+          <button type="button" class="round-btn" onclick="swing_increase()"
+            ><svg class="pluss">
+              <path
+                class="back"
+                d="M25 0.5 A24.5 24.5 0 1 1 25 49.5 A24.5 24.5 0 1 1 25 0.5 Z"
+              />
+              <path class="sign" d="M25 15 V35 M15 25 H35" /></svg
+          ></button>
+        </div>
+        <p
+          ><span id="temp-info-1"
+            >Temperature will swing <br />
+            from</span
+          >&nbsp;<span id="temp-low-txt">10</span
+          >&nbsp;<span id="temp-info-2">to</span
+          >&nbsp;<span id="temp-high-txt">40</span
+          >&nbsp;<span id="temp-info-3">degrees</span>. 
+          <span id="temp-warn-txt" class="text-red"></span
+        ></p>
+        <button class="std-btn btn-blue soft" id="temp-save-btn">Save</button>
+        <button id="temp-close" class="close-btn" onClick="close_popups()"
+          ><svg class="cross">
+            <path
+              class="softback"
+              d="M25 0.5 A24.5 24.5 0 1 1 25 49.5 A24.5 24.5 0 1 1 25 0.5 Z"
+            />
+            <path
+              class="softsign"
+              transform="rotate(45 25 25)"
+              d="M25 15 V35 M15 25 H35"
+            /></svg
+        ></button>
+      </div>
+      <div class="popup" id="start-popup">
+        <img src="start.png" width="96" height="96" alt="" />
+        <h3 id="start-head">Turn on the thermostat?</h3>
+        <p
+          ><span id="start-info-1"
+            >The heater will start when temperature is below</span
+          >
+          <span id="start-low-txt">16</span>
+          <span id="start-info-2">degrees</span>.</p
+        >
+        <p>
+          <button
+            id="start-cancel-btn"
+            class="std-btn btn-200wide btn-blue soft-top"
+            onClick="close_popups()"
+            >NO</button
+          >
+          <button
+            id="start-start-btn"
+            class="std-btn btn-200wide btn-red btn4top soft-bottom"
+            >Turn it on</button
+          >
+        </p>
+      </div>
+      <div class="popup" id="stop-popup">
+        <img src="stop.png" width="96" height="96" alt="" />
+        <h3 id="stop-head">Turn off the thermostat?</h3>
+        <p id="stop-info">The thermostat will turn off imediately.</p>
+        <p>
+          <button
+            id="stop-cancel-btn"
+            class="std-btn btn-200wide btn-blue soft-top"
+            onClick="close_popups()"
+            >NO</button
+          >
+          <button
+            id="stop-stop-btn"
+            class="std-btn btn-200wide btn-red btn4top soft-bottom"
+            >Turn it off</button
+          >
+        </p>
+      </div>
+    </div>
+    <div class="tools" id="tools">
+      <div class="toollmarg"></div>
+      <div class="temp-tool"
+        ><img id="open-temp" src="temperature.png" alt="Set temperature"
+      /></div>
+      <div class="start-tool"
+        ><img class="" id="open-start" src="start.png" alt="Start" /><img
+          class="hidden-btn"
+          id="open-stop"
+          src="stop.png"
+          width="60px"
+          alt="Stop"
+      /></div>
+      <div class="set-tool"
+        ><a href="settings.html"
+          ><img src="setting.png" alt="General settings" /></a
+      ></div>
+
+      <div class="toolrmarg"></div>
+    </div>
+    <div id="reload-btn" class="hidden-btn"><img src="refresh.png" alt="refresh" onClick="reloader()" /></div>
+  <script>
+      const $ = (id) => document.getElementById(id);
+ 
+      let lang = navigator.language;
+      if (getCookie("lang") != "") {
+        let sel = getCookie("lang");
+        lang = sel;
+      }
+      var Quarantine = 0, Heating = 4, lastHeating = 4, Active = 0;
+      var Fahrenheit = 0;
+      var temperature = 21.5;
+      var Scale = "CELSIUS";
+      var tempstamp = 0, timestamp = 0;
+      var CurrentHeat = 5, HeatSteps = 8, SyncHeat = 0;
+      let freeze = 0, frost = 2, lowswing = 5;
+      var dspStr = {
+        gaugeStart:   "START",
+        gaugeStop:    "STOP",
+        heatTxtNot:   "NOT HEATING",
+        heatTxtHeat:  "HEATING",
+        heatTxtStart: "STARTING",
+        heatTxtStop:  "STOPPING",
+        modeTxtOn:    "Thermostat is active",
+        modeTxtOff:   "Thermostat is not active",
+        infoTxtStart: "Thermostat cannot be deactivated while heater is in startup sequence.",
+        infoTxtStop:  "Heater shut down sequence will take about 5 minutes.",
+        tempHead1:    "Set temperature",
+        tempHead2:    "Set temperature swing",
+        tempInfo1:    "Temperature will swing <br> from",
+        tempWarn1:    "<br /><br />With the current setting the temperature may fall below freezing!",
+        tempWarn2:    "<br /><br />The temperature will fall below freezing!",
+        tempWarn3:    "<br /><br />A low swing value may cause frequent startups in poorly insulated rooms.",
+        tempSaveBtn:  "Save",
+        tempUseBtn:   "Use",
+        tempClose:    "Close",
+        startHead:    "Turn on the thermostat?",
+        startInfo1:   "The heater will start when temperature is below",
+        startBtn1:    "No",
+        startBtn2:    "Turn it on",
+        stopHead:     "Turn off the thermostat?",
+        stopInfo1:    "The thermostat will turn off imediately.",
+        stopInfo2:    "The heater is running and will take about 5 minutes to complete its shutdown sequence.",
+        stopInfo3:    "The heater is in startup sequence and the thermostat cannot be turned off until it is running.",
+        stopBtn1:     "No",
+        stopBtn2:     "Turn it off",
+        timeStart:    "Started ",
+        timeStop:     "Stopped ",
+        wordTo:       "to",
+        wordDegrees:  "degrees",
+        wordAt:       "at"
+      };
+
+      var Socket;
+      async function init() {
+        const url = "language-" + lang + ".json";
+        try {
+          const response = await fetch(url);
+          if (!response.ok) {
+            throw new Error(`Response status: ${response.status}`);
+          }
+          dspStr = await response.json();
+          populate();
+        } catch (error) {
+          console.error(error.message);
+        }
+        Socket = new WebSocket('ws://' + window.location.hostname + ':81/');
+        Socket.onmessage = function (event) {
+          processCommand(event);
+        }
+        Socket.addEventListener("close", (event) => {
+          $("reload-btn").classList.remove("hidden-btn");
+        });
+        Socket.addEventListener("error", (event) => {
+          $("reload-btn").classList.remove("hidden-btn");
+        });
+      }
+
+      let gaugestyle = document.querySelector(".temperature");
+      let ledstyle = document.querySelector(":root");
+      let temp_min = parseInt($("temp-input").getAttribute("min"));
+      let temp_max = parseInt($("temp-input").getAttribute("max"));
+      let temp_step = Number($("temp-input").getAttribute("step"));
+      let swing_min = parseInt($("swing-input").getAttribute("min"));
+      let swing_max = parseInt($("swing-input").getAttribute("max"));
+      let swing_step = Number($("swing-input").getAttribute("step"));
+      var temp_value = parseInt($("temp-gauge").getAttribute("max"));
+      var stop_value = parseInt($("temp-gauge").getAttribute("min"));
+      var swing_value = temp_value - stop_value;
+      
+      init();
+
+      function populate() {
+        $("temp-input").setAttribute("value", temp_value);
+        $("temp-number").innerHTML = temp_value;
+        $("swing-input").setAttribute("value", swing_value);
+        $("swing-number").innerHTML = swing_value;
+        $("temp-gauge").setAttribute("min-label", dspStr.gaugeStart);
+        $("temp-gauge").setAttribute("max-label", dspStr.gaugeStop);
+        const host = document.querySelector("#temp-gauge");
+        let shadow_min = host.shadowRoot.querySelector('[part="label-min"]');
+        let shadow_max = host.shadowRoot.querySelector('[part="label-max"]');
+        shadow_min.innerHTML = dspStr.gaugeStart;
+        shadow_max.innerHTML = dspStr.gaugeStop;
+        $("heater-text").innerHTML = dspStr.heatTxtNot;
+        $("mode-text").innerHTML = dspStr.modeTxtOff;
+        $("temp-head-1").innerHTML = dspStr.tempHead1;
+        $("temp-head-2").innerHTML = dspStr.tempHead2;
+        $("temp-info-1").innerHTML = dspStr.tempInfo1;
+        $("temp-info-2").innerHTML = dspStr.wordTo;
+        $("temp-info-3").innerHTML = dspStr.wordDegrees;
+        $("temp-save-btn").innerHTML = dspStr.tempSaveBtn;
+        $("temp-low-txt").innerHTML = stop_value;
+        $("temp-high-txt").innerHTML = temp_value;
+        $("start-head").innerHTML = dspStr.startHead;
+        $("start-info-1").innerHTML = dspStr.startInfo1;
+        $("start-info-2").innerHTML = dspStr.wordDegrees;
+        $("start-low-txt").innerHTML = stop_value;
+        $("start-cancel-btn").innerHTML = dspStr.startBtn1;
+        $("start-start-btn").innerHTML = dspStr.startBtn2;
+        $("stop-head").innerHTML = dspStr.stopHead;
+        $("stop-info").innerHTML = dspStr.stopInfo1;
+        $("stop-cancel-btn").innerHTML = dspStr.stopBtn1;
+        $("stop-stop-btn").innerHTML = dspStr.stopBtn2;
+      }
+
+      function close_popups() {
+        hideElementsByClass("popup");
+        hideElementsByClass("overlay");
+      }
+      function hideElementsByClass(className) {
+        const elements = document.querySelectorAll(`.${className}`);
+        elements.forEach((element) => {
+          element.style.display = "none";
+        });
+      }
+      function set_temperature() {
+        $("temp-gauge").setAttribute("max", temp_value);
+        $("temp-gauge").setAttribute("min", temp_value - swing_value);
+        $("temp-gauge").setAttribute("values", swing_value + 1);
+        const gaugestyle = document.querySelector(".temperature");
+        gaugestyle.style.setProperty(
+          "--analog-gauge-segments",
+          swing_value * 2,
+        );
+        close_popups();
+      } 
+      function draw_change() {
+        $("temp-input").setAttribute("value", temp_value);
+        $("temp-number").innerHTML = temp_value;
+        $("swing-input").setAttribute("value", swing_value);
+        $("swing-number").innerHTML = swing_value;
+        $("temp-gauge").setAttribute("max", temp_value);
+        $("temp-gauge").setAttribute("min", temp_value - swing_value);
+        $("temp-gauge").setAttribute("values", swing_value + 1);
+        gaugestyle.style.setProperty(
+          "--analog-gauge-segments",
+          swing_value * 2,
+        );
+      }
+      function check_heater() {
+        if (Active == 1) {
+          $("open-start").classList.add("hidden-btn");
+          $("open-stop").classList.remove("hidden-btn");
+          $("mode-text").innerHTML = dspStr.modeTxtOn;
+          $("temp-save-btn").innerHTML = dspStr.tempUseBtn;
+        } else {
+          $("open-stop").classList.add("hidden-btn");
+          $("open-start").classList.remove("hidden-btn");
+          $("mode-text").innerHTML = dspStr.modeTxtOff;
+          $("temp-save-btn").innerHTML = dspStr.tempSaveBtn;
+        }
+        if (Heating == 0) {
+          ledstyle.style.setProperty(
+            "--led-on-color",
+            "var(--medium-dark-gray)",
+          );
+        } else {
+          if (CurrentHeat/HeatSteps<.34){
+            ledstyle.style.setProperty(
+              "--led-on-color",
+              "var(--glow-blue)",
+            );
+          }
+          else if (CurrentHeat/HeatSteps>.80){
+            ledstyle.style.setProperty(
+              "--led-on-color",
+              "var(--glow-red)",
+            );
+          } else {
+            ledstyle.style.setProperty(
+              "--led-on-color",
+              "var(--glow-purple)",
+            );
+          }
+        }
+        
+        if (Heating == 4) 
+          return;
+        if (lastHeating == Heating) 
+          return;
+
+        if (Heating == 0) {
+          $("open-start").classList.remove("disabled-btn");
+          $("open-stop").classList.remove("disabled-btn");
+          $("heater-text").innerHTML = dspStr.heatTxtNot;
+          $("heater-text").classList.remove("blink-text");
+          $("info-text").innerHTML = "";
+          $("stop-info").innerHTML = dspStr.stopInfo1;
+          $("stop-stop-btn").disabled = false;
+          $("start-start-btn").disabled = false;
+          var ttxt = dspStr.timeStop;
+        }
+        else if (Heating == 1) {
+          $("open-start").classList.add("disabled-btn");
+          $("open-stop").classList.add("disabled-btn");
+          $("heater-text").innerHTML = dspStr.heatTxtStart;
+          $("heater-text").classList.add("blink-text");
+          $("info-text").innerHTML = dspStr.infoTxtStart;
+          $("stop-info").innerHTML = dspStr.stopInfo3;
+          $("stop-stop-btn").disabled = true;
+          $("start-start-btn").disabled = true;
+          var ttxt = dspStr.timeStart;
+        } 
+        else if (Heating == 2) {
+          $("open-start").classList.add("disabled-btn");
+          $("open-stop").classList.remove("disabled-btn");
+          $("heater-text").innerHTML = dspStr.heatTxtHeat;
+          $("heater-text").classList.remove("blink-text");
+          $("info-text").innerHTML = "";
+          $("stop-info").innerHTML = dspStr.stopInfo2;
+          $("stop-stop-btn").disabled = false;
+          $("start-start-btn").disabled = true;
+          var ttxt = dspStr.timeStart;
+        } 
+        else if (Heating == 3) {
+          $("open-start").classList.add("disabled-btn");
+          $("open-stop").classList.add("disabled-btn");
+          $("heater-text").innerHTML = dspStr.heatTxtStop;
+          $("heater-text").classList.add("blink-text");
+          $("info-text").innerHTML = dspStr.infoTxtStop;
+          $("stop-info").innerHTML = dspStr.stopInfo2;
+          $("stop-stop-btn").disabled = true;
+          $("start-start-btn").disabled = true;
+          var ttxt = dspStr.timeStop;
+        } 
+        if (timestamp != "0" && tempstamp != 0) {
+        $("time-stamp").innerHTML =
+          ttxt +
+          timestamp +
+          " " +
+          dspStr.wordAt +
+          " " +
+          tempstamp +
+          " " +
+          dspStr.wordDegrees;
+        }
+        lastHeating = Heating;
+      };
+      
+      $("open-start").addEventListener("click", function () {
+        if (Quarantine == 0) {
+          $("start-popup").style.display = "block";
+          $("overlay").style.display = "block";
+        }
+      });
+      $("open-stop").addEventListener("click", function () {
+        if (Quarantine == 0) {
+          $("stop-popup").style.display = "block";
+          $("overlay").style.display = "block";
+        }
+      });
+      $("open-temp").addEventListener("click", function () {
+        $("temp-popup").style.display = "block";
+        $("overlay").style.display = "block";
+      });
+
+      $("temp-save-btn").addEventListener("click", function () {
+        set_temperature();
+        CHANGE_send(temp_value, swing_value);
+      });
+      $("start-start-btn").addEventListener("click", function () {
+        close_popups();
+        ON_send();
+      });
+      $("stop-stop-btn").addEventListener("click", function () {
+        close_popups();
+        OFF_send();
+      });
+
+      function temp_increase() {
+        if (temp_max) {
+          if (temp_value < temp_max && temp_value + temp_step <= temp_max) {
+            temp_value += temp_step;
+          }
+        } else {
+          temp_value += temp_step;
+        }
+        $("temp-number").innerHTML = temp_value;
+        utdate_temp_info();
+      }
+      function temp_decrease() {
+        if (temp_min) {
+          if (temp_value > temp_min && temp_value - temp_step >= temp_min) {
+            temp_value -= temp_step;
+          }
+        } else {
+          temp_value -= temp_step;
+        }
+        $("temp-number").innerHTML = temp_value;
+        utdate_temp_info();
+      }
+      function swing_increase() {
+        if (swing_max) {
+          if (
+            swing_value < swing_max &&
+            swing_value + swing_step <= swing_max
+          ) {
+            swing_value += swing_step;
+          }
+        } else {
+          swing_value += swing_step;
+        }
+        $("swing-number").innerHTML = swing_value;
+        utdate_temp_info();
+      }
+      function swing_decrease() {
+        if (swing_min) {
+          if (
+            swing_value > swing_min &&
+            swing_value - swing_step >= swing_min
+          ) {
+            swing_value -= swing_step;
+          }
+        } else {
+          swing_value -= swing_step;
+        }
+        $("swing-number").innerHTML = swing_value;
+        utdate_temp_info();
+      }
+      
+      function utdate_temp_info() {
+        var temp_low = parseInt(temp_value - swing_value);
+        $("temp-low-txt").innerHTML = temp_low;
+        $("start-low-txt").innerHTML = temp_low;
+        $("temp-high-txt").innerHTML = temp_value;
+        if (Fahrenheit == 1) {
+          freeze = 32; frost = 36; lowswing = 5;
+        } else {
+          freeze = 0; frost = 2; lowswing = 3;
+        }
+        if (temp_low <= freeze) {
+          $("temp-warn-txt").innerHTML = dspStr.tempWarn2;
+        } else if (temp_low <= frost) {
+          $("temp-warn-txt").innerHTML = dspStr.tempWarn1;
+        } else if (swing_value <= lowswing) {
+          $("temp-warn-txt").innerHTML = dspStr.tempWarn3;
+        } else {
+          $("temp-warn-txt").innerHTML = "";
+        }
+      }
+
+      function getCookie(cname) {
+        let name = cname + "=";
+        let decodedCookie = decodeURIComponent(document.cookie);
+        let ca = decodedCookie.split(";");
+        for (let i = 0; i < ca.length; i++) {
+          let c = ca[i];
+          while (c.charAt(0) == " ") {
+            c = c.substring(1);
+          }
+          if (c.indexOf(name) == 0) {
+            return c.substring(name.length, c.length);
+          }
+        }
+        return "";
+      }
+
+      function CHANGE_send() {
+        var l_max = temp_value;
+        var l_swing = swing_value;
+        var msg = {
+          type: "CHANGE",
+          max: l_max,
+          swing: l_swing,
+        };
+        Socket.send(JSON.stringify(msg));
+      }
+      function ON_send() {
+        var msg = {
+          type: "ON",
+          value: 1,
+        };
+        Socket.send(JSON.stringify(msg));
+      }
+      function OFF_send() {
+        var msg = {
+          type: "OFF",
+          value: 1,
+        };
+        Socket.send(JSON.stringify(msg));
+      }
+      function heartbeat() {
+        var msg = {
+          type: "PING",
+          value: 1,
+        };
+        Socket.send(JSON.stringify(msg));
+      }
+      let heart = setTimeout(heartbeat, 30000);
+
+      function processCommand(event) {
+        clearTimeout(heart);
+        heart = setTimeout(heartbeat, 30000);
+        var obj = JSON.parse(event.data);
+        var type = obj.type;
+        if (type.localeCompare("status") == 0) {
+          var l_status = new Array(5);
+          l_status = obj.value;
+          let h_temp = Number(l_status[0]);
+          temperature = (h_temp / 10).toFixed(1);
+          $("temp-gauge").setAttribute("value", temperature);
+          Active = l_status[1];
+          Heating = l_status[2];
+          Quarantine = l_status[3];
+          CurrentHeat = l_status[4];          
+          tempstamp = parseFloat(l_status[5])/10;
+          timestamp = l_status[6];
+          $("heat-setting").setAttribute(
+            "style",
+            "--pb-sk-n: " + CurrentHeat + "; --divide: " + HeatSteps + ";",
+          );
+          check_heater();
+        } 
+        else if (type.localeCompare("settings") == 0) {
+          var l_settings = new Array(10);
+          l_settings = obj.value;
+          SyncHeat = parseInt(l_settings[2]);
+          if (SyncHeat == 1) {
+            $("heat-monitor").classList.remove("hidden-btn");
+          } else {
+            $("heat-monitor").classList.add("hidden-btn");
+          }
+          HeatSteps = l_settings[0];
+          $("heat-setting").setAttribute(
+            "style",
+            "--pb-sk-n: " + CurrentHeat + "; --divide: " + HeatSteps + ";",
+          );
+          check_heater();
+        }
+        else if (type.localeCompare("change") == 0) {
+          var l_change = new Array(10);
+          l_change = obj.value;
+          temp_value = parseInt(l_change[0]);
+          swing_value = parseInt(l_change[1]);
+          draw_change();
+          check_heater();
+        } 
+        else if (type.localeCompare("message") == 0) {
+          l_part = obj.value;
+          $("info-text").innerHTML = l_part;
+        } 
+        else if (type.localeCompare("welcome") == 0) {
+          var l_welcome = new Array(20);
+          l_welcome = obj.value;
+          let h_temp = Number(l_welcome[4]);
+          temperature = (h_temp / 10).toFixed(1);
+          $("temp-gauge").setAttribute("value", temperature);
+          temp_value = parseInt(l_welcome[5]);
+          swing_value = parseInt(l_welcome[6]);
+          draw_change();
+          temp_max = parseInt(l_welcome[7]);
+          temp_min = parseInt(l_welcome[8]);
+          $("temp-input").setAttribute("max", temp_max);
+          $("temp-input").setAttribute("max", temp_min);
+          swing_max = parseInt(l_welcome[9]);
+          swing_min = parseInt(l_welcome[10]);
+          $("swing-input").setAttribute("min", swing_max);
+          $("swing-input").setAttribute("max", swing_min);
+          utdate_temp_info();
+          HeatSteps = parseInt(l_welcome[12]);
+          CurrentHeat = parseInt(l_welcome[14]);
+          $("heat-setting").setAttribute(
+            "style",
+            "--pb-sk-n: " + CurrentHeat + "; --divide: " + HeatSteps + ";",
+          );
+          Fahrenheit = l_welcome[15] == "0" ? 0 : 1;
+          tempScale = l_welcome[15] == "0" ? "CELSIUS" : "FAHRENHEIT";
+          $("temp-scale").innerHTML = tempScale;
+          if (l_welcome[16] != "0") {
+            $("heat-monitor").classList.remove("hidden-btn");
+          } else {
+            $("heat-monitor").classList.add("hidden-btn");
+          }
+          Active = l_welcome[23];
+          Heating = l_welcome[24];
+          Quarantine = l_welcome[25];
+          tempstamp = parseFloat(l_welcome[27])/10;
+          timestamp = l_welcome[28];
+          realtime = l_welcome[30];
+          check_heater();
+        }
+        else if (type.localeCompare("reload") == 0) {
+					var l_time = parseInt(obj.value);
+					let loadTime = setTimeout(reloader, l_time);
+        }
+      }
+      function reloader() {
+        window.location.reload()
+			}
+      
+</script>
+<script>
+const styles = new CSSStyleSheet();
+styles.replaceSync(`
+  :host {
+    --analog-gauge-segments: 1;
+    --analog-gauge-segments-w: 1deg;
+    --analog-gauge-start-angle: 235deg;
+    --analog-gauge-range: 250deg;
+    --analog-gauge-bdw: 10cqi;
+    --analog-gauge-bg: #009, #69f, #ff0, #f90, #f00 var(--analog-gauge-range), #0000 0 var(--analog-gauge-range);
+    --analog-gauge-mask-circle: radial-gradient(circle at 50% 50%, #0000 calc(50cqi - var(--analog-gauge-bdw, 10cqi)), #000 0);
+    --analog-gauge-mask-segment: repeating-conic-gradient(
+        from var(--analog-gauge-start-angle, 235deg) at 50% 50%,
+        #000 0 var(--analog-gauge-segments-w, 1deg),
+        #0000 0 calc((var(--analog-gauge-range, 250deg) / var(--analog-gauge-segments, 5))));
+    --analog-gauge-needle-bg: light-dark(#333, #DDD);
+    --analog-gauge-needle-h: 10cqi;
+    --analog-gauge-value-mark-w: 6ch;
+
+    --_w: calc(100cqi/3*2);
+    --_vw: calc(100cqi - (2 * var(--analog-gauge-bdw, 10cqi)));
+    --_m: calc(100cqi/6);
+
+    aspect-ratio: 1;
+    container-type: inline-size;
+    font-family: var(--analog-clock-ff, ui-sans-serif, system-ui, sans-serif);
+    display: grid;
+    grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+    inline-size: 100%;
+  }
+  :host::part(gauge) {
+    background: conic-gradient(from var(--analog-gauge-start-angle, 235deg), var(--analog-gauge-bg));
+    border-radius: 50%;
+    grid-area: 1 / 1 / 4 / 4;
+    mask: var(--analog-gauge-mask-circle), var(--analog-gauge-mask-segment, none);
+    mask-composite: var(--analog-gauge-mask-composite, subtract);
+  }
+  :host::part(label) {
+    font-size: var(--analog-gauge-label-fs, 7.5cqi);
+    font-weight: var(--analog-gauge-label-fw, 200);
+    grid-area: 3 / 2 / 4 / 3;
+    isolation: isolate;
+    line-height: 1.2;
+    place-self: var(--analog-gauge-label-ps, center center);
+    text-align: center;
+    text-box: ex alphabetic;
+  }
+  :host::part(label-min),
+  :host::part(label-max) {
+    font-size: var(--analog-gauge-label-fs, 5cqi);
+    font-weight: var(--analog-gauge-label-fw, 400);
+    place-self: center;
+  }
+  :host::part(label-min) { grid-area: 3 / 1 / 4 / 2;}
+  :host::part(label-max) { grid-area: 3 / 3 / 4 / 4; }
+  :host::part(value) {
+    font-size: var(--analog-gauge-value-fs, 15cqi);
+    font-weight: var(--analog-gauge-value-fw, 200);
+    grid-area: 3 / 2 / 4 / 3;
+    isolation: isolate;
+    place-self: start center;
+    text-box: cap alphabetic;
+  }
+  :host::part(needle) {
+    align-self: center;
+    background: var(--analog-gauge-needle-bg);
+    clip-path: var(--analog-gauge-needle-cp, polygon(22% 50%,76% 20%,80% 30%,80% 70%,76% 80%));
+    grid-area: 2 / 1 / 3 / 3;
+    height: var(--analog-gauge-needle-h);
+    isolation: isolate;
+    mask: radial-gradient(circle at calc(100% - var(--_m)) 50%, #0000 0 1.5cqi, #FFF 1.5cqi);
+    rotate: var(--_d, 0deg);
+    transform-origin: calc(100% - var(--_m)) 50%;
+    width: var(--_w);
+    transition: rotate 1s;
+  }
+  :host::part(value-marks) {
+    all: unset;
+    aspect-ratio: 1;
+    background: var(--analog-gauge-values-bg, #0000);
+    border-radius: 50%;
+    box-sizing: border-box;
+    grid-area: 1 / 1 / 4 / 4;
+    list-style: none;
+    place-self: center;
+    position: relative;
+    width: var(--_vw);
+  }
+  :host::part(value-mark) {
+    --_r: calc((var(--_vw) - var(--analog-gauge-value-mark-w)) / 2);
+    --_x: calc(var(--_r) + (var(--_r) * cos(var(--_d))));
+    --_y: calc(var(--_r) + (var(--_r) * sin(var(--_d))));
+    aspect-ratio: var(--analog-gauge-value-mark-asr, 1);
+    color: var(--analog-gauge-value-mark-c, light-dark(#fff6, #FFF6));
+    display: grid;
+    font-size: var(--analog-gauge-value-mark-fs, 3cqi);
+    font-weight: var(--analog-gauge-value-mark-fw, 400);
+    left: var(--_x);
+    place-content: center;
+    position: absolute;
+    top: var(--_y);
+    width: var(--analog-gauge-value-mark-w);
+  }
+`);
+
+      class AnalogGauge extends HTMLElement {
+        static get observedAttributes() {
+          return ["value", "max", "min", "values"];
+        }
+
+        #root;
+        #units;
+        #value;
+        #valuemarks;
+        constructor() {
+          super();
+          this.#root = this.attachShadow({ mode: "open" });
+          this.#root.adoptedStyleSheets = [styles];
+          const computedStyle = getComputedStyle(this);
+
+          this.#units = {
+            defaultMark: 90,
+            defaultNeedle: 270,
+            max: parseInt(this.getAttribute("max") || 100),
+            min: parseInt(this.getAttribute("min") || 0),
+            range:
+              parseFloat(
+                computedStyle.getPropertyValue("--analog-gauge-range"),
+              ) || 250,
+            suffix: this.getAttribute("suffix") || "",
+            start:
+              parseFloat(
+                computedStyle.getPropertyValue("--analog-gauge-start-angle"),
+              ) || 235,
+            value: parseFloat(this.getAttribute("value") || 0),
+            values: parseFloat(this.getAttribute("values") || 0),
+          };
+
+          this.#units.minDegree = this.#units.start - this.#units.defaultNeedle;
+          this.#units.totalRange = this.#units.range;
+
+          this.#root.innerHTML = `
+      <div part="gauge"></div>
+      <ul part="value-marks">${this.#generateValueMarks()}</ul>
+      <div part="needle"></div>
+      <div part="value"></div>
+      <div part="label">${this.getAttribute("label") || ""}</div>
+      <div part="label-min">${this.getAttribute("min-label") || ""}</div>
+      <div part="label-max">${this.getAttribute("max-label") || ""}</div>`;
+
+          this.#value = this.#root.querySelector('[part="value"]');
+          this.#valuemarks = this.#root.querySelector('[part="value-marks"]');
+        }
+
+        attributeChangedCallback(name, oldValue, newValue) {
+          if (name === "value" && oldValue !== newValue) {
+            this.#units.value = parseFloat(newValue || 0);
+            this.#update();
+          }
+          if (name === "max" && oldValue !== newValue) {
+            this.#units.max = parseFloat(newValue || 0);
+            this.#update();
+          }
+          if (name === "min" && oldValue !== newValue) {
+            this.#units.min = parseFloat(newValue || 0);
+            this.#update();
+          }
+          if (name === "values" && oldValue !== newValue) {
+            this.#units.values = parseFloat(newValue || 0);
+            this.#update();
+          }
+        }
+
+        #generateValueMarks() {
+          const values = this.getAttribute("values");
+          if (!values) return "";
+
+          let valueArray = [];
+          let count = 0;
+
+          if (/^\s*\d+\s*$/.test(values)) {
+            count = parseInt(values.trim());
+            if (isNaN(count) || count <= 0) return "";
+            valueArray = Array.from({ length: count }, (_, i) =>
+              Math.round(
+                this.#units.min +
+                  (i * (this.#units.max - this.#units.min)) / (count - 1 || 1),
+              ),
+            );
+          } else {
+            valueArray = values.split(",").map((v) => v.trim());
+            count = valueArray.length;
+            if (count <= 0) return "";
+          }
+
+          const degreeStep = this.#units.range / (count - 1 || 1);
+
+          return `
+      ${valueArray
+        .map((value, i) => {
+          const degree =
+            this.#units.start - this.#units.defaultMark + i * degreeStep;
+          return `<li style="--_d:${degree}deg" part="value-mark">${value}</li>`;
+        })
+        .join("")}`;
+        }
+
+        #update() {
+          const normalizedValue = Math.max(
+            this.#units.min,
+            Math.min(this.#units.max, this.#units.value),
+          );
+          const valuePercentage =
+            (normalizedValue - this.#units.min) /
+            (this.#units.max - this.#units.min);
+          const degree =
+            this.#units.minDegree + valuePercentage * this.#units.totalRange;
+          this.style.setProperty(
+            "--analog-gauge-value",
+            `${valuePercentage * this.#units.range}deg`,
+          );
+          this.style.setProperty("--_d", `${degree}deg`);
+          this.#value.textContent = this.#units.value + this.#units.suffix;
+          this.#valuemarks.innerHTML = this.#generateValueMarks();
+        }
+      }
+
+      customElements.define("analog-gauge", AnalogGauge);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1 user-scalable=0"
+    />
+    <meta
+      name="theme-color"
+      media="(prefers-color-scheme: dark)"
+      content="black"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="icon" href="favicon.ico" type="image/x-icon" />
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+    <link rel="apple-touch-startup-image" href="startup-screen.jpg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png" />
+    <link rel="manifest" href="manifest.json" />
+    <title>Time Zone</title>
+    <style>
+      /* Define colors for use in css and javascript */
+      @property --background-color {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #000;
+      }
+      @property --text-color {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #fff;
+      }
+      @property --btn-text-dark {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #000;
+      }
+      @property --btn-text-light {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #fff;
+      }
+      @property --warning-color {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #f00;
+      }
+      @property --warm-color {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #c00;
+      }
+      @property --cold-color {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #4690DA;
+      }
+      @property --green-color {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #090;
+      }
+      @property --dullgreen-color {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #17643c;
+      }
+      @property --light-gray {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #999;
+      }
+      @property --medium-gray {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #666;
+      }
+      @property --dark-gray {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #222;
+      }
+      svg.minus, svg.pluss, svg.cross {
+        width: 50px;
+        height: 50px;
+        viewBox 0 0 50px 50px;
+      }
+      svg .softback {
+        fill: var(--background-color);
+        stroke: rgb(255 255 255 / 30%);
+        stroke-width: 1
+      }
+      svg .back {
+        fill: var(--background-color);
+        stroke: var(--text-color);
+        stroke-width: 1
+      }
+      svg .softsign {
+        fill: none;
+        stroke: rgb(255 255 255 / 80%);
+        stroke-width: 1;
+        stroke-linecap: round
+      }
+      svg .sign {
+        fill: none;
+        stroke: var(--text-color);
+        stroke-width: 3;
+        stroke-linecap: round
+      }
+      svg .back:active {
+        fill: var(--warm-color);
+        transform: scale(0.9);
+        transform-origin: 50% 50%;
+      }
+
+      :root {
+        font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+        font-weight: 200;
+        color: var(--text-color);
+        background: var(--background-color)
+      }
+      * {
+        box-sizing: border-box
+      }
+      [hidden] {
+        display: none!important
+      }
+      body {
+        margin: 0;
+        padding: 18px
+      }
+      .panel {
+        max-width: 850px;
+        margin: auto;
+        background: var(--background-color);
+        border-radius: 7px;
+        padding: 22px;
+        border: 1px solid var(--medium-gray);
+      }
+      h1 {
+        font-size: 1.5rem;
+        font-weight: 200;
+        margin: 0 0 7px;
+        text-align: center;
+      }
+      h2 {
+        font-size: 1.1rem;
+        font-weight: 200;
+        margin: 22px 0 10px;
+      }
+      .muted {
+        color: var(--text-color);
+        font-size: .9rem
+      }
+
+      .muted-dark {
+        color: var(--dark-gray);
+        font-size: .9rem
+      }
+      .muted a {
+        color: var(--cold-color);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px
+      }
+      label, #enbl-dst {
+        font-size: .85rem;
+        font-weight: 200
+      }
+      input, select, button {
+        font: inherit
+      }
+      input, select {
+        width: 100%;
+        min-width: 0;
+        padding: 9px;
+        border: 1px solid #b8c4d0;
+        border-radius: 7px;
+        background: white
+      }
+      input[type=checkbox] {
+        width: auto;
+        accent-color: var(--warm-color);
+      }
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 16px
+      }
+      .check label {
+        font-weight: 200
+      }
+      .section {
+        border-top: 1px solid #e4eaf0;
+        margin-top: 18px;
+        padding-top: 3px
+      }
+      .result, .load {
+        background: #eaf2fb;
+        padding: 15px;
+        border-radius: 9px;
+        margin-top: 20px;
+        overflow-wrap: anywhere
+      }
+      #load-info {
+        margin-top: 10px
+      }
+      #load-info span {
+        color: var(--warm-color);
+      }
+      #output {
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 1.05rem;
+        color: #c00;
+        font-weight: 300
+      }
+      button {
+        border: 0;
+        border-radius: 7px;
+        background: var(--cold-color);
+        color: white;
+        padding: 10px 14px;
+        cursor: pointer
+      }
+      button.secondary {
+        background: var(--medium-gray);
+        color: var(--text-color);
+      }
+      button.tertiery {
+        background: var(--warm-color);
+        color: var(--text-color);
+      }
+      .actions {
+        display: flex;
+        gap: 9px;
+        flex-wrap: wrap;
+        margin-top: 12px
+      }
+      .error {
+        color: var(--warm-color);
+        font-size: .9rem;
+        margin-top: 8px
+      }
+      .ok {
+        color: var(--dullgreen-color);
+        font-size: .9rem;
+        margin-top: 8px
+      }
+      fieldset {
+        border: 0;
+        padding: 0;
+        margin: 0
+      }
+      fieldset:disabled {
+        opacity: .45
+      }
+      small {
+        color: var(--light-gray);
+      }
+
+      .switch {
+        position: relative;
+        display: inline-block;
+        width: 46px;
+        height: 26px;
+      }
+      .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+      .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        -webkit-transition: .4s;
+        transition: .4s;
+      }
+      .slider:before {
+        position: absolute;
+        content: "";
+        height: 20px;
+        width: 20px;
+        left: 3px;
+        bottom: 3px;
+        background-color: white;
+        -webkit-transition: .4s;
+        transition: .4s;
+      }
+      input:checked + .slider {
+        background-color: var(--warm-color);
+      }
+      input:focus + .slider {
+        box-shadow: 0 0 1px var(--warm-color);
+      }
+      input:checked + .slider:before {
+        -webkit-transform: translateX(20px);
+        -ms-transform: translateX(20px);
+        transform: translateX(20px);
+      }
+      /* Rounded sliders */
+      .slider.round {
+        border-radius: 26px;
+      }
+      .slider.round:before {
+        border-radius: 50%;
+      }
+
+      .block-center {
+        width: 100%;
+        text-align: center;
+        display: block
+      }
+      .spacer-h96 {
+        height: 96px;
+        display: block;
+      }
+      .nav-button {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        width: 64px;
+        height: 64px;
+        overflow: hidden;
+      }
+      .nav-button img {
+        width: 64px;
+        height: 64px;
+      }
+
+      @media(max-width:670px) {
+        .grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr))
+        }
+        .panel {
+          background: rgba(0,0,0,0);
+          padding: 16px;
+          border: none;
+          box-shadow: none
+        }
+        body {
+          padding: 8px
+        }
+      }
+      @media(max-width:420px) {
+        .grid {
+          grid-template-columns: 1fr
+        }
+        .panel {
+          padding: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="panel">
+      <div class="block-center"
+        ><img src="clock.png" width="96" height="96" alt=""
+      /></div>
+      <h1 id="head-set-TZ">Set time zone&nbsp;</h1>
+      <p id="tz-ingress" class="muted"
+        >Configure your time zone by choosing the place closest to you, and make
+        shure the time offset from UTC is correct. <br /><br />If your country
+        uses daylight Daylight Saving Time (DST), make sure it is selected and
+        set up correctly.<br /><br />If you ar having trouble setting up your
+        time zone you can upload a ready made POSIX string at the bottom of the
+        screen.</p
+      >
+      <div class="field">
+        <label for="preset">Preset</label>
+        <select class="custom-select" id="preset">
+          <option value="stored" id="tz-in-use">Time zone in use</option>
+          <!--option value="bakerisland">US Baker Island</option-->
+          <!--option value="samoa">American Samoa</option-->
+          <option value="hawaii">USA / Hawaii</option>
+          <!--option value="polynesia">French Polynesia</option-->
+          <option value="alaska">USA / Alaska</option>
+          <option value="losangeles">USA / Los Angeles</option>
+          <!--option value="denver">USA / Denver</option-->
+          <!--option value="phoenix">USA / Phoenix</option-->
+          <option value="chicago">USA / Chicago</option>
+          <option value="newyork">USA / New York</option>
+          <option value="argentina">Argentina / Buenos Aires</option>
+          <option value="newfoundland"> Canada / Newfoundland</option>
+          <option value="greenland">Greenland / Nuuk</option>
+          <!--option value="caboverde">Cabo Verde / Praia</option-->
+          <option value="iceland">Iceland / Reykjavik</option>
+          <option value="utc">UTC (no DST)</option>
+          <option value="london">United Kingdom / London</option>
+          <option value="norway">Norway / Oslo</option>
+          <option value="germany">Germany / Berlin</option>
+          <option value="greece">Greece / Athens</option>
+          <option value="moscow">Russia / Moscow</option>
+          <!--option value="azerbaijan">Azerbaijan / Baku</option-->
+          <option value="iran">Iran / Teheran</option>
+          <option value="pakistan">Pakistan / Islamabad</option>
+          <option value="india">India / Kolkata</option>
+          <!--option value="nepal">Nepal / Kathmandu</option-->
+          <!--option value="bangladesh">Bangladesh / Dhaka</option-->
+          <!--option value="myanmar">Myanmar / Naypyidaw</option-->
+          <!--option value="indonesia">Indonesia / Jakarta</option-->
+          <option value="china">China / Beijing</option>
+          <option value="perth">Australia / Perth</option>
+          <option value="japan">Japan / Tokyo</option>
+          <!--option value="mongolia">Mongolia / Ulaanbaatar</option-->
+          <option value="adelaide">Australia / Adelaide</option>
+          <!--option value="sydney">Australia / Sydney</option-->
+          <!--option value="howeisland">Lord Howe Island</option-->
+          <!--option value="solomon">Solomon Islands</option-->
+          <option value="auckland">New Zealand / Auckland</option>
+          <!--option value="chatham">Chatham Islands</option-->
+          <!--option value="tonga">Tonga / Nukuʻalofa</option-->
+          <!--option value="christmas">Christmas Island</option-->
+          <option value="custom" id="preset-custom">Custom</option>
+        </select>
+      </div>
+      <h2 id="head-std-time">Standard time</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="std" id="abbrev">Abbreviation</label>
+          <input id="std" value="CET" maxlength="16" spellcheck="false" />
+        </div>
+        <div class="field">
+          <label for="utcHours" id="utc-off-hour">UTC offset hours</label>
+          <select id="utcHours"> </select>
+        </div>
+        <div class="field">
+          <label for="utcMinutes" id="utc-off-mins">UTC offset minutes</label>
+          <select id="utcMinutes"> </select>
+        </div>
+      </div>
+      <small id="offset-info"
+        >Choose the actual UTC offset (e.g. UTC+1). POSIX reverses its sign
+        automatically.</small
+      >
+      <div class="check">
+        <label class="switch">
+          <input id="dstEnabled" type="checkbox" checked />
+          <span class="slider round"></span>
+        </label><span id="enbl-dst">Enable daylight saving time (DST)</span>
+      </div>
+      <fieldset id="dstFields">
+        <h2 id="head-dst">Daylight saving time</h2>
+        <div class="grid">
+          <div class="field">
+            <label for="dstName" id="dst-abbrev">DST abbreviation</label>
+            <input
+              id="dstName"
+              value="CEST"
+              maxlength="16"
+              spellcheck="false"
+            />
+          </div>
+          <div class="field">
+            <label for="dstOffsetMode" id="dst-offset">DST offset</label>
+            <select id="dstOffsetMode">
+              <option value="auto" id="offs-mode-std">Standard + 1 hour</option>
+              <option value="custom" id="offs-mode-cust"
+                >Custom UTC offset</option
+              >
+            </select>
+          </div>
+          <div class="field">
+            <label for="dstUtcHours" id="dst-utc-hour">DST UTC hours</label>
+            <select id="dstUtcHours"> </select>
+          </div>
+          <div class="field">
+            <label for="dstUtcMinutes" id="dst-utc-mins">DST UTC minutes</label>
+            <select id="dstUtcMinutes"> </select>
+          </div>
+        </div>
+        <div class="section">
+          <h2 id="dst-start">Daylight saving time starts</h2>
+          <div id="startRule"></div>
+        </div>
+        <div class="section">
+          <h2 id="dst-end">Daylight saving time ends</h2>
+          <div id="endRule"></div>
+        </div>
+      </fieldset>
+      <div class="result">
+        <div class="muted-dark" id="head-save">Generated POSIX TZ string</div>
+        <div id="output" aria-live="polite"></div>
+        <div id="output2" aria-live="polite"></div>
+        <div id="message" role="status"></div>
+        <div class="actions">
+          <button id="copyBtn" type="button" hidden>Copy</button>
+          <button id="saveBtn" type="button">Save</button>
+          <a href="settings.html"
+            ><button id="cancelBtn" type="button" class="secondary"
+              >Cancel</button
+            ></a
+          >
+          <button id="resetBtn" type="button" class="tertiery"
+            >Reset to saved</button
+          >
+        </div>
+      </div>
+      <div class="load">
+        <div class="muted-dark" id="load-head">Input POSIX TZ string</div>
+
+        <div class="muted-dark" id="load-info"
+          >Use a serarch engine or AI to make a complete string for your
+          spesific location. Search for something like
+          <span>POSIX Time Zone string for Stockholm</span>. The string will be
+          parsed and verified before you save.</div
+        >
+        <div class="actions">
+          <input type="text" name="load-tz" id="load-tz" />
+          <button id="loadBtn" type="button">Parse string</button>
+        </div>
+      </div>
+
+      <p class="muted" id="footNote"
+        >Presets are representative POSIX rules, not a replacement for the full
+        historical IANA time-zone database. Read more about POSIX time-zones
+        <a
+          href="https://support.cyberdata.net/portal/en/kb/articles/010d63c0cfce3676151e1f2d5442e311"
+        >
+          here</a
+        >.</p
+      >
+    </main>
+    <div class="spacer-h96"></div>
+    <div class="nav-button"
+      ><a href="settings.html"><img src="setting.png" alt="" /></a>
+    </div>
+    <script>
+      "use strict";      
+      const $ = (id) => document.getElementById(id);
+      let lang = navigator.language;
+      if (getCookie("lang") != "") {
+        let sel = getCookie("lang");
+        lang = sel;
+      }
+      let dspStr = {
+        headSetTZ:      "Set time zone&nbsp;",
+        tzIngress:      "Configure your time zone by choosing the place closest to you, and make shure the time offset from UTC is correct. <br /><br />If your country uses daylight Daylight Saving Time (DST), make sure it is selected and set up correctly.<br /><br />If you ar having trouble setting up your time zone you can upload a ready made POSIX string at the bottom of the screen.</a>.",
+        headStdTime:    "Standard time",
+        presetCustom:   "Custom",
+        tzInUse:        "Time zone in use",
+        Abbrev:         "Abbreviation",
+        utcOffHour:     "UTC offset hours",
+        utcOffMins:     "UTC offset minutes",
+        offsetInfo:     "Choose the actual UTC offset (e.g. UTC+1). POSIX reverses its sign automatically.",
+        enblDST:        "Enable daylight saving time (DST)",
+        headDST:        "Daylight saving time",
+        dstAbbrev:      "DST abbreviation",
+        dstOffset:      "DST offset",
+        offsModeStd:    "Standard + 1 hour",
+        offsModeCust:   "Custom UTC offset",
+        dstUtcHour:     "DST UTC hours",
+        dstUtcMins:     "DST UTC minutes",
+        dstStart:       "Daylight saving time starts",
+        dstEnd:         "Daylight saving time ends",
+        ruleType:       "Rule type",
+        dayNumber:      "Day number",
+        headSave:       "Generated POSIX TZ string",
+        copyBtn:        "Copy string",
+        saveBtn:        "Save to ESP32",
+        cancelBtn:      "Cancel",
+        resetBtn:       "Reset to saved",
+        footNote:       'Presets are representative POSIX rules, not a replacement for the full historical IANA time-zone database. Read more about POSIX time-zones <a href="https://support.cyberdata.net/portal/en/kb/articles/010d63c0cfce3676151e1f2d5442e311"> here</a>.',
+        typeM:          "Month / week / weekday",
+        typeJ:          "Julian day (ignore Feb 29)",
+        typeN:          "Day of year (0-based)",
+        transHour:      "Transition hour",
+        transMin:       "Transition minute",
+        transSec:       "Transition second",
+        errInteger:     "must be an integer from",
+        errIntTo:       "to",
+        errStdVal:      "Standard abbreviation must contain at least 3 valid characters.",
+        errDSTVal:      "DST abbreviation must contain at least 3 valid characters.",
+        outMsgValid:    "Valid format",
+        outMsgClipNot:  "Clipboard not available",
+        outMsgCopyOk:   "Copied to clipboard",
+        outMsgCopyFail: "Copy failed. Select and copy the displayed string manually.",
+        outMsgSaveOk:   "Saved to ESP32",
+        outMsgSaveFail: "Save failed:",
+        outMsgEspEndp:  "WebSocket is reqired.",
+        loadHead:       "Upload POSIX TZ string",
+        loadInfo:       "Use a serarch engine or AI to make a complete string for your spesific location. Search for something like <span>POSIX Time Zone string for Stockholm</span>. The string will be parsed and verified before you save.",
+        loadBtn:        "Parse string",
+        wordFirst:      "First",
+        wordSecond:     "Second",
+        wordThird:      "Third",
+        wordFourth:     "Fourth",
+        wordLast:       "Last",
+        wordJan:        "Januar",
+        wordFeb:        "February",
+        wordMar:        "March",
+        wordApr:        "April",
+        wordMay:        "May",
+        wordJun:        "June",
+        wordJul:        "July",
+        wordAug:        "August",
+        wordSept:       "September",
+        wordOct:        "October",
+        wordNov:        "November",
+        wordDec:        "December",
+        wordSund:       "Sunday",
+        wordMond:       "Monday",
+        wordTues:       "Tuesday",
+        wordWedn:       "Wednesday",
+        wordThur:       "Thursday",
+        wordFrid:       "Friday",
+        wordSatu:       "Saturday",
+        wordMonth:      "Month",
+        wordWeek:       "Week",
+        wordWeekday:    "Weekday",
+        wordMinutes:    "minutter",
+        wordPreset:     "Preset",
+        file_0:         "Failed to save preferences!",
+        file_1:         "Failed to write to preference file!",
+        file_2:         "Preferences saved.",
+        file_3:         "Could not delete preference file!",
+        file_4:         "Preferences deleted.",
+        file_5:         "Internal clock was set manually.",
+        file_6:         "Time Zone was changed."
+      };
+      
+      async function init() {
+        const url = "language-" + lang + ".json";
+        try {
+          const response = await fetch(url);
+          if (!response.ok) {
+            throw new Error(`Response status: ${response.status}`);
+          }
+          dspStr = await response.json();
+          populate();
+          main();
+          
+        } catch (error) {
+          console.error(error.message);
+          main();
+        } 
+      }
+
+      function populate() {
+        // populate html code with translations
+        $("head-set-TZ").innerHTML = dspStr.headSetTZ;
+        $("tz-ingress").innerHTML = dspStr.tzIngress;
+        $("tz-in-use").innerHTML = dspStr.tzInUse;
+        $("preset-custom").innerHTML = dspStr.presetCustom;
+        $("head-std-time").innerHTML = dspStr.headStdTime;
+        $("abbrev").innerHTML = dspStr.Abbrev;
+        $("utc-off-hour").innerHTML = dspStr.utcOffHour;
+        $("utc-off-mins").innerHTML = dspStr.utcOffMins;
+        $("offset-info").innerHTML = dspStr.offsetInfo;
+        $("enbl-dst").innerHTML = dspStr.enblDST;
+        $("head-dst").innerHTML = dspStr.headDST;
+        $("dst-abbrev").innerHTML = dspStr.dstAbbrev;
+        $("dst-offset").innerHTML = dspStr.dstOffset;
+        $("offs-mode-std").innerHTML = dspStr.offsModeStd;
+        $("offs-mode-cust").innerHTML = dspStr.offsModeCust;
+        $("dst-utc-hour").innerHTML = dspStr.dstUtcHour;
+        $("dst-utc-mins").innerHTML = dspStr.dstUtcMins;
+        $("dst-start").innerHTML = dspStr.dstStart;
+        $("dst-end").innerHTML = dspStr.dstEnd;
+        $("copyBtn").innerHTML = dspStr.copyBtn;
+        $("saveBtn").innerHTML = dspStr.saveBtn;
+        $("cancelBtn").innerHTML = dspStr.cancelBtn;
+        $("resetBtn").innerHTML = dspStr.resetBtn;
+        $("load-head").innerHTML = dspStr.loadHead;
+        $("load-info").innerHTML = dspStr.loadInfo;
+        $("loadBtn").innerHTML = dspStr.loadBtn;
+        $("footNote").innerHTML = dspStr.footNote;
+        //rest of translations are implemented in main function
+      }
+
+      function getCookie(cname) {
+        let name = cname + "=";
+        let decodedCookie = decodeURIComponent(document.cookie);
+        let ca = decodedCookie.split(";");
+        for (let i = 0; i < ca.length; i++) {
+          let c = ca[i];
+          while (c.charAt(0) == " ") {
+            c = c.substring(1);
+          }
+          if (c.indexOf(name) == 0) {
+            return c.substring(name.length, c.length);
+          }
+        }
+        return "";
+      }
+
+      function main() {
+
+        const monthNames = [
+          dspStr.wordJan,
+          dspStr.wordFeb,
+          dspStr.wordApr,
+          dspStr.wordMay,
+          dspStr.wordJun,
+          dspStr.wordJul,
+          dspStr.wordAug,
+          dspStr.wordSept,
+          dspStr.wordOct,
+          dspStr.wordNov,
+          dspStr.wordDec,
+        ];
+        const weekdays = [
+          dspStr.wordSund,
+          dspStr.wordMond,
+          dspStr.wordTues,
+          dspStr.wordWedn,
+          dspStr.wordThur,
+          dspStr.wordFrid,
+          dspStr.wordSatu,
+        ];
+        const presets = {
+          stored: { std: "GMT", offset: 0, dst: false },
+          bakerisland: { std: "AOE", offset: -720, dst: false },
+          samoa: { std: "NUT", offset: -660, dst: false },
+          polynesia: { std: "MART", offset: -570, dst: false },
+          hawaii: {
+            std: "HST",
+            offset: -660,
+            dst: true,
+            dstName: "HDT",
+            dstOffset: -600,
+            start: "M3.2.0/2:00:00",
+            end: "M11.1.0/2:00:00",
+          },
+          alaska: {
+            std: "ASKT",
+            offset: -540,
+            dst: true,
+            dstName: "AKDT",
+            dstOffset: -480,
+            start: "M3.2.0/2:00:00",
+            end: "M11.1.0/2:00:00",
+          },
+          losangeles: {
+            std: "PST",
+            offset: -480,
+            dst: true,
+            dstName: "PDT",
+            dstOffset: -420,
+            start: "M3.2.0/2",
+            end: "M11.1.0/2",
+          },
+          denver: {
+            std: "MST",
+            offset: -420,
+            dst: true,
+            dstName: "MDT",
+            dstOffset: -360,
+            start: "M3.2.0/2",
+            end: "M11.1.0/2",
+          },
+          phoenix: { std: "MST", offset: -420, dst: false },
+          chicago: {
+            std: "CST",
+            offset: -360,
+            dst: true,
+            dstName: "CDT",
+            dstOffset: -300,
+            start: "M3.2.0/2",
+            end: "M11.1.0/2",
+          },
+          newyork: {
+            std: "EST",
+            offset: -300,
+            dst: true,
+            dstName: "EDT",
+            dstOffset: -240,
+            start: "M3.2.0/2",
+            end: "M11.1.0/2",
+          },
+          argentina: { std: "ART", offset: -180, dst: false },
+          newfoundland: {
+            std: "NDT",
+            offset: -210,
+            dst: true,
+            dstName: "NST",
+            dstOffset: -150,
+            start: "M3.2.0/2:00:00",
+            end: "M11.1.0/2:00:00",
+          },
+          greenland: {
+            std: "WGST",
+            offset: -180,
+            dst: true,
+            dstName: "WGT",
+            dstOffset: -120,
+            start: "M3.2.0/2:00:00",
+            end: "M11.1.0/2:00:00",
+          },
+          caboverde: { std: "CVT", offset: -60, dst: false },
+          iceland: { std: "GMT", offset: 0, dst: false },
+          utc: { std: "UTC", offset: 0, dst: false },
+          london: {
+            std: "GMT",
+            offset: 0,
+            dst: true,
+            dstName: "BST",
+            dstOffset: 60,
+            start: "M3.5.0/1",
+            end: "M10.5.0/2",
+          },
+          norway: {
+            std: "CET",
+            offset: 60,
+            dst: true,
+            dstName: "CEST",
+            dstOffset: 120,
+            start: "M3.5.0/2",
+            end: "M10.5.0/3",
+          },
+          germany: {
+            std: "CET",
+            offset: 60,
+            dst: true,
+            dstName: "CEST",
+            dstOffset: 120,
+            start: "M3.2.0/2",
+            end: "M11.1.0/2",
+          },
+          greece: { std: "MSK", offset: 180, dst: false },
+          moscow: {
+            std: "MSK",
+            offset: 180,
+            dst: true,
+            dstName: "MSD",
+            dstOffset: 240,
+            start: "M3.2.0/2:00:00",
+            end: "M10.5.0/3:00:00",
+          },
+          azerbaijan: { std: "GST", offset: 240, dst: false },
+          iran: {
+            std: "IRDT",
+            offset: 210,
+            dst: true,
+            dstName: "IRST",
+            dstOffset: 270,
+            start: "M3.2.0/2:00:00",
+            end: "M11.1.0/2:00:00",
+          },
+          pakistan: { std: "UZT", offset: 300, dst: false },
+          india: { std: "IST", offset: 330, dst: false },
+          nepal: { std: "NPT", offset: 345, dst: false },
+          myanmar: { std: "MMT", offset: 390, dst: false },
+          indonesia: { std: "WIB", offset: 420, dst: false },
+          china: { std: "CST", offset: 480, dst: false },
+          perth: { std: "AWST", offset: 480, dst: false },
+          mongolia: {
+            std: "ULAT",
+            offset: 480,
+            dst: true,
+            dstName: "ULAST",
+            dstOffset: 540,
+            start: "M3.3.0/2:00:00",
+            end: "M10.4.0/2:00:00",
+          },
+          japan: { std: "JST", offset: 540, dst: false },
+          adelaide: {
+            std: "ACST",
+            offset: 570,
+            dst: true,
+            dstName: "ACDT",
+            dstOffset: 630,
+            start: "M10.1.0/2",
+            end: "M4.1.0/3",
+          },
+          sydney: {
+            std: "AEST",
+            offset: 600,
+            dst: true,
+            dstName: "AEDT",
+            dstOffset: 660,
+            start: "M10.1.0/2",
+            end: "M4.1.0/3",
+          },
+          howeisland: {
+            std: "LHST",
+            offset: 570,
+            dst: true,
+            dstName: "LHDT",
+            dstOffset: 630,
+            start: "M3.2.0/2:00:00",
+            end: "M11.1.0/2:00:00",
+          },
+          solemon: { std: "SBT", offset: 660, dst: false },
+          auckland: {
+            std: "NZST",
+            offset: 720,
+            dst: true,
+            dstName: "NZDT",
+            dstOffset: 780,
+            start: "M9.5.0/2",
+            end: "M4.1.0/3",
+          },
+          chatham: {
+            std: "CHAST",
+            offset: 705,
+            dst: true,
+            dstName: "CHADT",
+            dstOffset: 765,
+            start: "M3.2.0/2:00:00",
+            end: "M11.1.0/2:00:00",
+          },
+          tonga: {
+            std: "TOT",
+            offset: 720,
+            dst: true,
+            dstName: "TOST",
+            dstOffset: 780,
+            start: "M3.2.0/2:00:00",
+            end: "M11.1.0/2:00:00",
+          },
+          christmas: { std: "LINT", offset: 840, dst: false },
+        };
+        function addOptions(el, values, formatter) {
+          el.innerHTML = "";
+          values.forEach((v) => {
+            let o = document.createElement("option");
+            o.value = String(v);
+            o.textContent = formatter ? formatter(v) : String(v);
+            el.appendChild(o);
+          });
+        }
+        const hours = Array.from({ length: 27 }, (_, i) => i - 12);
+        for (const id of ["utcHours", "dstUtcHours"])
+          addOptions($(id), hours, (v) => "UTC" + (v >= 0 ? "+" : "") + v);
+        for (const id of ["utcMinutes", "dstUtcMinutes"])
+          addOptions(
+            $(id),
+            [0, 15, 30, 45],
+            (v) => String(v).padStart(2, "0") + " " + dspStr.wordMinutes,
+          );
+        function ruleMarkup(prefix) {
+          return `<div class="grid">
+    <div class="field"><label for="${prefix}Type">${dspStr.ruleType}</label><select id="${prefix}Type"><option value="M">${dspStr.typeM}</option><option value="J">${dspStr.typeJ}</option><option value="N">${dspStr.typeN}</option></select></div> 
+    <div class="field ${prefix}MonthRule"><label for="${prefix}Month">${dspStr.wordMonth}</label><select id="${prefix}Month"></select></div>
+    <div class="field ${prefix}MonthRule"><label for="${prefix}Week">${dspStr.wordWeek}</label><select id="${prefix}Week"></select></div>
+    <div class="field ${prefix}MonthRule"><label for="${prefix}Day">${dspStr.wordWeekday}</label><select id="${prefix}Day"></select></div>
+    <div class="field ${prefix}YearRule" hidden><label for="${prefix}YearDay">${dspStr.dayNumber}</label><input type="number" id="${prefix}YearDay" min="0" max="365" value="60"></div>
+    <div class="field"><label for="${prefix}Hour">${dspStr.transHour}</label><input id="${prefix}Hour" type="number" min="-167" max="167" value="2"></div>
+    <div class="field"><label for="${prefix}Minute">${dspStr.transMin}</label><input id="${prefix}Minute" type="number" min="0" max="59" value="0"></div>
+    <div class="field"><label for="${prefix}Second">${dspStr.transSec}</label><input id="${prefix}Second" type="number" min="0" max="59" value="0"></div>
+    </div>`;
+        }
+        $("startRule").innerHTML = ruleMarkup("start");
+        $("endRule").innerHTML = ruleMarkup("end");
+        for (const p of ["start", "end"]) {
+          addOptions(
+            $(p + "Month"),
+            Array.from({ length: 12 }, (_, i) => i + 1),
+            (v) => monthNames[v - 1],
+          );
+          addOptions(
+            $(p + "Week"),
+            [1, 2, 3, 4, 5],
+            (v) =>
+              [
+                "",
+                dspStr.wordFirst,
+                dspStr.wordSecond,
+                dspStr.wordThird,
+                dspStr.wordFourth,
+                dspStr.wordLast,
+              ][v],
+          );
+          addOptions($(p + "Day"), [0, 1, 2, 3, 4, 5, 6], (v) => weekdays[v]);
+        }
+        function setOffset(prefix, minutes) {
+          let sign = minutes < 0 ? -1 : 1;
+          let abs = Math.abs(minutes);
+          $(prefix + "Hours").value = String(sign * Math.floor(abs / 60));
+          $(prefix + "Minutes").value = String(abs % 60);
+        }
+        function getOffset(prefix) {
+          let h = Number($(prefix + "Hours").value),
+            m = Number($(prefix + "Minutes").value);
+          return h * 60 + (h < 0 ? -m : m);
+        }
+        // Negative offsets between -00:01 and -00:59 cannot be represented by the
+        // two controls alone; current presets don't use these. Use -1 hour or less.
+        function posixOffset(utcMinutes) {
+          const n = -utcMinutes,
+            abs = Math.abs(n);
+          const h = Math.floor(abs / 60),
+            m = abs % 60;
+          return (
+            (n < 0 ? "-" : "") + h + (m ? ":" + String(m).padStart(2, "0") : "")
+          );
+        }
+        function nameToken(name) {
+          return /^[A-Za-z]{3,}$/.test(name) ? name : "<" + name + ">";
+        }
+        function timeString(h, m, s) {
+          const sign = h < 0 ? "-" : "";
+          const abs = Math.abs(h);
+          return (
+            sign +
+            abs +
+            (m || s ? ":" + String(m).padStart(2, "0") : "") +
+            (s ? ":" + String(s).padStart(2, "0") : "")
+          );
+        }
+        function setRule(prefix, rule) {
+          let [date, time = "2"] = rule.split("/");
+          let type = date[0] === "M" ? "M" : date[0] === "J" ? "J" : "N";
+          $(prefix + "Type").value = type;
+          if (type === "M") {
+            let [mo, w, d] = date.slice(1).split(".");
+            $(prefix + "Month").value = mo;
+            $(prefix + "Week").value = w;
+            $(prefix + "Day").value = d;
+          } else
+            $(prefix + "YearDay").value = type === "J" ? date.slice(1) : date;
+          let t = time.match(/^(-?\d+)(?::(\d+))?(?::(\d+))?$/);
+          if (t) {
+            $(prefix + "Hour").value = t[1];
+            $(prefix + "Minute").value = t[2] || 0;
+            $(prefix + "Second").value = t[3] || 0;
+          }
+          updateRuleVisibility(prefix);
+        }
+        function updateRuleVisibility(prefix) {
+          let isM = $(prefix + "Type").value === "M";
+          document
+            .querySelectorAll("." + prefix + "MonthRule")
+            .forEach((x) => (x.hidden = !isM));
+          document
+            .querySelectorAll("." + prefix + "YearRule")
+            .forEach((x) => (x.hidden = isM));
+          $(prefix + "YearDay").min =
+            $(prefix + "Type").value === "J" ? "1" : "0";
+        }
+        function validInteger(id, min, max) {
+          const raw = $(id).value;
+          const v = Number(raw);
+          if (!raw.trim() || !Number.isInteger(v) || v < min || v > max)
+            throw Error(
+              id +
+                " " +
+                dspStr.errInteger +
+                " " +
+                min +
+                " " +
+                dspStr.errIntTo +
+                " " +
+                max,
+            );
+          return v;
+        }
+        function getRule(prefix) {
+          const type = $(prefix + "Type").value;
+          let date;
+          if (type === "M")
+            date =
+              "M" +
+              $(prefix + "Month").value +
+              "." +
+              $(prefix + "Week").value +
+              "." +
+              $(prefix + "Day").value;
+          else {
+            const d = validInteger(
+              prefix + "YearDay",
+              type === "J" ? 1 : 0,
+              type === "J" ? 365 : 365,
+            );
+            date = (type === "J" ? "J" : "") + d;
+          }
+          const h = validInteger(prefix + "Hour", -167, 167),
+            m = validInteger(prefix + "Minute", 0, 59),
+            s = validInteger(prefix + "Second", 0, 59);
+          const t = timeString(h, m, s);
+          return date + (t === "2" ? "" : "/" + t);
+        }
+        function generate() {
+          const std = $("std").value.trim(),
+            enabled = $("dstEnabled").checked;
+          if (!/^[A-Za-z]{3,}$/.test(std) && !/^[A-Za-z0-9+\-]{3,}$/.test(std))
+            throw Error(dspStr.errStdVal);
+          const offset = getOffset("utc");
+          let out = nameToken(std) + posixOffset(offset);
+          if (enabled) {
+            const name = $("dstName").value.trim();
+            if (
+              !/^[A-Za-z]{3,}$/.test(name) &&
+              !/^[A-Za-z0-9+\-]{3,}$/.test(name)
+            )
+              throw Error(dspStr.errDSTVal);
+            out += nameToken(name);
+            const dstOffset =
+              $("dstOffsetMode").value === "auto"
+                ? offset + 60
+                : getOffset("dstUtc");
+            if (dstOffset !== offset + 60) out += posixOffset(dstOffset);
+            out += "," + getRule("start") + "," + getRule("end");
+          }
+          return out;
+        }
+        function refresh() {
+          try {
+            let tz = generate();
+            $("output").textContent = tz;
+            $("message").textContent = dspStr.outMsgValid;
+            $("message").className = "ok";
+            $("copyBtn").disabled = false;
+            $("saveBtn").disabled = false;
+            return tz;
+          } catch (e) {
+            $("output").textContent = "—";
+            $("message").textContent = e.message;
+            $("message").className = "error";
+            $("copyBtn").disabled = true;
+            $("saveBtn").disabled = true;
+            return null;
+          }
+        }
+        function sync() {
+          const enabled = $("dstEnabled").checked;
+          $("dstFields").disabled = !enabled;
+          const custom = $("dstOffsetMode").value === "custom";
+          $("dstUtcHours").disabled = !custom || !enabled;
+          $("dstUtcMinutes").disabled = !custom || !enabled;
+          for (const p of ["start", "end"]) updateRuleVisibility(p);
+          refresh();
+        }
+        function applyPreset(key) {
+          let p = presets[key];
+          if (!p) return;
+          $("std").value = p.std;
+          setOffset("utc", p.offset);
+          $("dstEnabled").checked = p.dst;
+          $("dstName").value = p.dstName || "DST";
+          $("dstOffsetMode").value = "auto";
+          setOffset(
+            "dstUtc",
+            p.dstOffset === undefined ? p.offset + 60 : p.dstOffset,
+          );
+          if (p.dst) {
+            $("dstOffsetMode").value =
+              p.dstOffset === p.offset + 60 ? "auto" : "custom";
+            setRule("start", p.start);
+            setRule("end", p.end);
+          }
+          sync();
+        }
+        function loadPreset(string) {
+          const sel = $("preset");
+          presets.stored = parsePosixTZ(string);
+          applyPreset("stored");
+          sel.value = "stored";
+        };
+
+        function parsePosixTZ(tzString) {
+          // Convert POSIX offset to minutes east of UTC
+          function parseOffset(offset) {
+            const match = offset.match(
+              /^([+-]?)(\d{1,3})(?::(\d{1,2}))?(?::(\d{1,2}))?$/,
+            );
+            if (!match) {
+              throw new Error("Invalid UTC offset: " + offset);
+            }
+            const sign = match[1] === "-" ? -1 : 1;
+            const hours = Number(match[2]);
+            const minutes = Number(match[3] || 0);
+            const seconds = Number(match[4] || 0);
+            if (minutes > 59 || seconds > 59) {
+              throw new Error("Invalid UTC offset: " + offset);
+            }
+            // POSIX offsets have reversed signs
+            return -sign * (hours * 60 + minutes + seconds / 60);
+          }
+          // POSIX TZ format
+          const regex =
+            /^(<[^>]+>|[A-Za-z]{3,})([+-]?\d{1,3}(?::\d{1,2}){0,2})(?:(<[^>]+>|[A-Za-z]{3,})([+-]?\d{1,3}(?::\d{1,2}){0,2})?(?:,([^,]+),([^,]+))?)?$/;
+          const match = tzString.trim().match(regex);
+          if (!match) {
+            throw new Error("Invalid POSIX TZ string: " + tzString);
+          }
+          const std = match[1].replace(/^<|>$/g, "");
+          const offset = parseOffset(match[2]);
+          const dst = Boolean(match[3]);
+          const result = {
+            std: std,
+            offset: offset,
+            dst: dst,
+            dstName: null,
+            dstOffset: null,
+            start: null,
+            end: null,
+          };
+          if (dst) {
+            result.dstName = match[3].replace(/^<|>$/g, "");
+            // Default DST offset is one hour ahead
+            result.dstOffset = match[4] ? parseOffset(match[4]) : offset + 60;
+            // DST transition rules
+            result.start = match[5] || null;
+            result.end = match[6] || null;
+            // Default transition time is 02:00
+            if (result.start && !result.start.includes("/")) {
+              result.start += "/2";
+            }
+            if (result.end && !result.end.includes("/")) {
+              result.end += "/2";
+            }
+          }
+          return result;
+        }
+        const formInputs = document.querySelectorAll("input,select");
+        formInputs.forEach((el) => {
+          el.addEventListener("input", () => {
+            if (el.id !== "preset") $("preset").value = "custom";
+            sync();
+          });
+          el.addEventListener("change", () => {
+            if (el.id === "preset") applyPreset(el.value);
+            else {
+              $("preset").value = "custom";
+              sync();
+            }
+          });
+        });
+
+        $("resetBtn").addEventListener("click", () => {
+          $("preset").value = "stored";
+          applyPreset("stored");
+        });
+
+        $("copyBtn").addEventListener("click", async () => {
+          const tz = refresh();
+          if (!tz) return;
+          try {
+            if (navigator.clipboard && window.isSecureContext)
+              await navigator.clipboard.writeText(tz);
+            else {
+              const ta = document.createElement("textarea");
+              ta.value = tz;
+              ta.style.position = "fixed";
+              ta.style.opacity = "0";
+              document.body.appendChild(ta);
+              ta.select();
+              if (!document.execCommand("copy"))
+                throw Error(dspStr.outMsgClipNot);
+              ta.remove();
+            }
+            $("message").textContent = dspStr.outMsgCopyOk;
+            $("message").className = "ok";
+          } catch (e) {
+            $("message").textContent = dspStr.outMsgCopyFail;
+            $("message").className = "error";
+          }
+        });
+
+        $("saveBtn").addEventListener("click", async () => {
+          const tz = refresh();
+          if (!tz) return;
+          $("saveBtn").disabled = true;
+          if (Socket.readyState === WebSocket.OPEN) {
+            var msg = {
+              type: "TIMEZONE",
+              tz: tz
+            };
+            console.log("<-TIMEZONE: " + tz);
+            Socket.send(JSON.stringify(msg));
+          } else {
+            $("message").textContent = dspStr.outMsgSaveFail + " (" + dspStr.outMsgEspEndp + ")";
+            $("message").className = "error";          
+          }
+          $("saveBtn").disabled = false;
+        });
+        $("loadBtn").addEventListener("click", async () => {
+          const sel = $("preset");
+          const loaded = $("load-tz").value;
+          presets.stored = parsePosixTZ(loaded);
+          applyPreset("stored");
+          sel.value = "stored";
+          
+        });
+        window.getPosixTimezone = () => generate();
+        applyPreset("london");
+        
+        
+        
+        var Socket;
+        Socket = new WebSocket('ws://' + window.location.hostname + ':81/');
+        Socket.onmessage = function (event) {
+          processCommand(event);
+        }
+        function processCommand(event) {
+        var obj = JSON.parse(event.data);
+        var type = obj.type;
+        if (type.localeCompare("welcome") == 0) {
+          var l_welcome = new Array(32);
+          l_welcome = obj.value;
+          const stored = l_welcome[29];
+          console.log(stored);
+          
+          loadPreset(stored);
+          console.log("->welcome:" + stored);
+        } else if (type.localeCompare("file") == 0) {
+          var l_part = obj.value;
+          
+          if (l_part == "file_8") {
+            var l_message = dspStr.file_8;
+            $("message").textContent = l_message;
+            $("message").className = "error"; 
+          } else if (l_part == "file_6") {
+            var l_message = dspStr.file_6;
+            $("message").textContent = l_message;
+            $("message").className = "ok";          
+          }
+          console.log("->file: " + l_part);
+        } else if (type.localeCompare("message") == 0) {
+          var l_part = obj.value;
+          console.log("->message: " + l_part);
+        }
+      }
+
+      }
+      window.onload = function (event) {
+        init();
+        
+        setTimeout(() => {
+          //fix hanging translation
+          $("head-save").innerHTML= dspStr.headSave;
+        }, 300);
+      }      
+
+    </script>
+  </body>
+</html>

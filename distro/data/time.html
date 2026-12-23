@@ -1,0 +1,699 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1 user-scalable=0"
+    />
+    <meta
+      name="theme-color"
+      media="(prefers-color-scheme: dark)"
+      content="black"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="icon" href="favicon.ico" type="image/x-icon" />
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+    <link rel="apple-touch-startup-image" href="startup-screen.jpg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png" />
+    <link rel="manifest" href="manifest.json" />
+    <title>Time</title>
+    <style>
+      /* Define colors for use in css and javascript */
+      @property --background-color {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #000;
+      }
+      @property --text-color {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #fff;
+      }
+      @property --btn-text-dark {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #000;
+      }
+      @property --btn-text-light {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #fff;
+      }
+      @property --warning-color {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #f00;
+      }
+      @property --warm-color {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #c00;
+      }
+      @property --cold-color {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #4690DA;
+      }
+      @property --green-color {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #090;
+      }
+      @property --light-gray {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #999;
+      }
+      @property --medium-gray {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #666;
+      }
+      @property --dark-gray {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #222;
+      }
+      svg.minus, svg.pluss, svg.cross {
+      	width: 50px;
+      	height: 50px;
+      	viewBox 0 0 50px 50px;
+
+      }
+      svg .softback {
+      	fill: var(--background-color);
+      	stroke: rgb(255 255 255 / 30%);
+      	stroke-width: 1
+      }
+      svg .back {
+      	fill: var(--background-color);
+      	stroke: var(--text-color);
+      	stroke-width: 1
+      }
+      svg .softsign {
+      	fill: none;
+      	stroke: rgb(255 255 255 / 80%);
+      	stroke-width: 1;
+      	stroke-linecap: round
+      }
+      svg .sign {
+      	fill: none;
+      	stroke: var(--text-color);
+      	stroke-width: 3;
+      	stroke-linecap: round
+      }
+      svg .back:active {
+      	fill: var(--warm-color);
+      	transform: scale(0.9);
+      	transform-origin: 50% 50%;
+      }
+
+      body {
+      	font-family: ui-sans-serif, system-ui, sans-serif;
+      	font-weight: 200;
+      	color: var(--text-color);
+      	font-size: 16px;
+      	background-color: var(--background-color);
+      	margin: 0px;
+      	padding: 0px;
+      }
+      p, h1, h2, h3, h4 {
+      	color: var(--text-color);
+      	font-weight: 200;
+      }
+      small {
+      	color: var(--light-gray);
+      }
+      .nav-button {
+      	position: fixed;
+      	bottom: 20px;
+      	right: 20px;
+      	width: 64px;
+      	height: 64px;
+      	overflow: hidden;
+      }
+      .nav-button img {
+      	width: 64px;
+      	height: 64px;
+      }
+
+      .info-display p, .control-display p, .info-display h2, .control-display h2 {
+      	text-align: center;
+      }
+      .subheading, .form-display, .list-display, .info-display, .status-display, .heading {
+      	box-sizing: border-box;
+      	width: 100%;
+      	text-align: center;
+      	position: relative;
+      }
+      .heading {
+      	padding: 0, 10px;
+      	color: var(--text-color);
+      }
+      .subheading, .form-display, .list-display, .info-display{
+      	padding: 0, 10px;
+      	font-size: 1em;
+      	color: var(--text-color);
+      }
+      .status-display {
+      	padding: 10px;
+      	font-size: 1em;
+      	color: var(--warm-color);
+      	position: relative;
+      }
+      .list-display {
+      	padding: 20px 10px;
+      	font-size: 1em;
+      }
+      .select-net {
+      	color: var(--cold-color)
+      }
+      .text {
+      	font-size: 16px;
+      	font-weight: 200;
+      	letter-spacing: 1px;
+      }
+      .hide_display {
+      	display: none;
+      }
+      .text-left {
+      	text-align: left;
+      	align-items: start;
+      }
+      .block-center {
+      	display: block;
+      	text-align: center;
+      }
+
+      .popup {
+      	width: min(310px, calc(100vw - 90px));
+      	position: fixed;
+      	top: 2rem;
+      	left: 50%;
+      	transform: translate(-50%, 0);
+      	padding: 0 20px 28px 20px;
+      	color: white;
+      	text-align: center;
+      	background: rgb(0 0 0 / 15%);
+      	border: 1px solid rgb(255 255 255 / 30%);
+      	border-radius: 16px;
+      	box-shadow: 0 8px 32px rgb(0 0 0 / 25%);
+      	backdrop-filter: blur(12px);
+      	-webkit-backdrop-filter: blur(12px);
+      	z-index: 1002;
+      	align-content: center;
+      	display: none;
+      }
+      .overlay {
+      	top: 0;
+      	left: 0;
+      	width: 100vw;
+      	height: 100%;
+      	position: fixed;
+      	place-items: center;
+      	background: rgb(0 0 0 / 30%);
+      	z-index: 1001;
+      	display: none;
+      }
+      .close-btn {
+      	width: 50px;
+      	height: 50px;
+      	background: none;
+      	border: none;
+      	display: block;
+      	align-items: center;
+      	justify-content: center;
+      	cursor: pointer;
+      	position: absolute;
+      	top: -20px;
+      	right: -15px;
+      }
+      .std-btn {
+      	height: 40px;
+      	min-width: 140px;
+      	font-size: 16px;
+      	padding-left: 5px;
+      	padding-right: 5px;
+      	/*border-radius: 20px;*/
+      	outline: none;
+      	border: none;
+      	align-items: center;
+      	justify-content: center;
+      	cursor: pointer;
+      	position: relative;
+      }
+      .btn-blue {
+      	background: var(--cold-color);
+      	color: var(--btn-text-light);
+      }
+      .btn-blue:active {
+      	background: #9cf;
+      	color: var(--btn-text-light);
+      }
+      .btn-red {
+      	background: var(--warm-color);
+      	color: var(--btn-text-light);
+      }
+      .btn-red:active {
+      	background: #f00;
+      	color: var(--btn-text-light);
+      }
+      .btn-green {
+      	background: var(--green-color);
+      	color: var(--text-color);
+      }
+      .btn-green:active {
+      	background: #0c0;
+      	color: black;
+      }
+      .btn-gray, .std-btn:disabled {
+      	background: var(--light-gray) !important;
+      	color: var(--dark-gray);
+      }
+      .btn-200wide {
+      	width: 200px;
+      }
+      .btn-244wide {
+      	width: 244px;
+      }
+      .disabled-btn {
+      	opacity: 0.3;
+      }
+      .hidden-btn {
+      	display: none;
+      }
+			.btn4top {
+				margin-top: 4px;
+			}
+			.btn4left{
+				margin-left: 4px;
+			}
+
+      #scan {
+        border-radius: 7px 0 0 0;
+      }
+      #send {
+        border-radius: 0 7px 0 0;
+      }
+      #delete {
+        border-radius: 0 0 0 7px;
+      }
+      #restart {
+        border-radius: 0 0 7px 0;
+      }
+      .soft {
+        border-radius: 7px;
+      }
+      .soft-top {
+        border-radius: 7px 7px 0 0;
+      }
+      .soft-bottom {
+        border-radius: 0 0 7px 7px;
+      }
+
+      .tools img {
+      	width: 80px;
+      	cursor: pointer;
+      }
+      .tools {
+      	position: absolute;
+      	left: 0;
+      	bottom: 20px;
+      	width: 100%;
+      	display: grid;
+      	grid-template-columns: auto minmax(60px, 100px) minmax(60px, 100px) minmax(60px, 100px) auto;
+      	grid-template-rows: auto;
+      	gap: 0px 8px;
+      	grid-template-areas: "toollmarg temp-tool start-tool set-tool toolrmarg";
+      }
+      .toollmarg {
+      	grid-area: toollmarg;
+      	text-align: center;
+      }
+      .temp-tool {
+      	grid-area: temp-tool;
+      	text-align: center;
+      }
+      .set-tool {
+      	grid-area: set-tool;
+      	text-align: center;
+      }
+      .start-tool {
+      	grid-area: start-tool;
+      	text-align: center;
+      }
+      .stop-tool {
+      	grid-area: stop-tool;
+      	text-align: center;
+      }
+      .toolrmarg {
+      	grid-area: toolrmarg;
+      	text-align: center;
+      }
+
+      .container {
+      	width: 100%;
+      	display: grid;
+      	grid-template-columns: auto 300px auto;
+      	grid-template-rows: auto auto auto;
+      	gap: 0px 0px;
+      }
+      .net-display {
+      	grid-area: 1 / 2 / 2 / 3;
+      	text-align: center;
+      }
+      .info-display {
+      	grid-area: 2 / 2 / 3 / 3;
+      }
+      .control-display {
+      	grid-area: 3 / 2 / 4 / 3;
+      	text-align: left;
+      }
+      .lmargin-full {
+      	grid-area: 1 / 1 / 4 / 2;
+      }
+      .rmargin-full {
+      	grid-area: 1 / 3 / 4 / 4;
+      }
+
+      input[type="datetime-local"] {
+        -webkit-appearance: none;
+        appearance: none;
+
+        display: block;
+      	margin: 0 auto;
+        box-sizing: border-box;
+        
+
+        min-width: 244px;
+        min-height: 32px;
+        padding: 10px 12px;
+
+        background-color: -var(--text-color);
+        color: -var(--dark-grey);
+        border: none;
+        border-radius: 7px 7px 0 0;
+
+        font-family: inherit;
+        font-size: 16px;
+        text-align: center;
+      }
+      /* Safari-specific adjustment for the displayed value */
+      input[type="datetime-local"]::-webkit-date-and-time-value {
+        min-height: 1.2em;
+        text-align: left;
+      }
+      input[type="datetime-local"]:focus {
+        outline: none;
+      }
+      .switch {
+      	position: relative;
+      	display: inline-block;
+      	width: 46px;
+      	height: 26px;
+      }
+      .switch input {
+      	opacity: 0;
+      	width: 0;
+      	height: 0;
+      }
+      .slider {
+      	position: absolute;
+      	cursor: pointer;
+      	top: 0;
+      	left: 0;
+      	right: 0;
+      	bottom: 0;
+      	background-color: #ccc;
+      	-webkit-transition: .4s;
+      	transition: .4s;
+      }
+      .slider:before {
+      	position: absolute;
+      	content: "";
+      	height: 20px;
+      	width: 20px;
+      	left: 3px;
+      	bottom: 3px;
+      	background-color: white;
+      	-webkit-transition: .4s;
+      	transition: .4s;
+      }
+      input:checked + .slider {
+      	background-color: var(--green-color);
+      }
+      input:focus + .slider {
+      	box-shadow: 0 0 1px var(--green-color);
+      }
+      input:checked + .slider:before {
+      	-webkit-transform: translateX(20px);
+      	-ms-transform: translateX(20px);
+      	transform: translateX(20px);
+      }
+      /* Rounded sliders */
+      .slider.round {
+      	border-radius: 26px;
+      }
+      .slider.round:before {
+      	border-radius: 50%;
+      }
+
+      @keyframes blink {
+      0% {
+      opacity: 1;
+      }
+      50% {
+      opacity: 0.3;
+      }
+      100% {
+      opacity: 1;
+      }
+      }
+      .blink-text {
+      	animation: blink 1s infinite;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <div class="lmargin-full"></div>
+      <div class="net-display"
+        ><br /><img src="clock.png" width="96" height="96" alt="" />
+        <div class="heading" id="heading1">
+          <h2 id="head-time">Set time and date</h2>
+        </div>
+        <div class="subheading" id="subheading1">
+          <p id="sub-time"
+            >Choose date and set the time. <br />
+            The internal clock is set imidiately when you hit the save
+            button.</p
+          >
+        </div>
+        <div class="subheading"><p id="real-time-clock"></p></div>
+        <div id="clock-settings">
+          <input
+            class="date-time soft-top"
+            type="datetime-local"
+            id="adjust"
+            name="adjust"
+          />
+          <button id="set-time-btn" class="std-btn btn-blue btn-244wide btn4top soft-bottom"
+            >SAVE</button
+          >
+          <br />
+          <br />
+          <label class="switch">
+            <input id="set-update-chk" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+
+          &nbsp;&nbsp;<span id="update-time">Update field continously.</span>
+          <div class="block-center" id="response"><br /> </div>
+          <div class="list-display"> <span id="list-content"></span><br /> </div>
+          <div class="spacer-h96"></div>
+        </div>
+      </div>
+      <div class="rmargin-full"></div>
+    </div>
+
+    <div class="nav-button"
+      ><a href="settings.html"><img src="setting.png" alt="" /></a>
+    </div>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      /* Check browser language, 
+		    Will be returned as 'en-US' or 'fr-FR',
+		    Language file should be named: language-en-US.json
+		    */
+      let lang = navigator.language;
+      if (getCookie("lang") != "") {
+        let sel = getCookie("lang");
+        lang = sel;
+      }
+      /* fallback text strings when languagefile is missing */
+      var dspStr = {
+        rfCancel:   "Cancel",
+        rfSave:     "Save",
+        rfClose:    "Close",
+        intClock:   "Internal clock:",
+        headTime:   "Set time and date",
+        subTime:    "Choose date and set the time. <br>The internal clock is set imidiately when you hit the save button.",
+        updateTime: "Update field continously.",
+        file_0:     "Failed to save preferences!",
+        file_1:     "Failed to write to preference file!",
+        file_2:     "Preferences saved.",
+        file_3:     "Could not delete preference file!",
+        file_4:     "Preferences deleted.",
+        file_5:     "Internal clock was set manually.",
+        file_6:     "Time Zone was changed.",
+        file_7:     "Somehow the date was not valid",
+        file_8:     "Time Zone could not be changed."
+      };
+
+      /* variables */
+      var netList = "";
+      var quarantine = 0;
+      var heating = 0;
+      var active = 0;
+
+      /* init function to populate text and numbers at startup with
+		   text and numbers from language file.
+		   This will only work whan files are served from a webserver.
+		   Errors wil be shown in Javascript console and texts will default.
+		   
+		   The init also opens up a WebSocket to port 81 on the server if it is avaliable.
+		   */
+      var Socket;
+      async function init() {
+        const url = "language-" + lang + ".json";
+        try {
+          const response = await fetch(url);
+          if (!response.ok) {
+            throw new Error(`Response status: ${response.status}`);
+          }
+          dspStr = await response.json();
+          populate();
+          demo();
+        } catch (error) {
+          console.error(error.message);
+          demo();
+        }
+        Socket = new WebSocket('ws://' + window.location.hostname + ':81/');
+        Socket.onmessage = function (event) {
+          processCommand(event);
+        }
+        
+      }
+      function populate() {
+        $("set-time-btn").innerHTML = dspStr.rfSave;
+        $("head-time").innerHTML = dspStr.headTime;
+        $("sub-time").innerHTML = dspStr.subTime;
+        $("update-time").innerHTML = dspStr.updateTime;
+      }
+      function demo() {
+        const ts = new Date().toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        });
+        $("real-time-clock").innerHTML = dspStr.intClock + " " + ts;
+        var loadtime = new Date();
+        loadtime.setMinutes(
+          loadtime.getMinutes() - loadtime.getTimezoneOffset(),
+        );
+        $("adjust").value = loadtime.toISOString().slice(0, 16);
+
+        runTimer = setInterval(() => {
+          let timestamp = new Date().toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+          });
+          $("real-time-clock").innerHTML = dspStr.intClock + " " + timestamp;
+          if ($("set-update-chk").checked == true) {
+            var now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            $("adjust").value = now.toISOString().slice(0, 16);
+          }
+        }, 5000);
+      }
+
+      $("set-time-btn").addEventListener("click", async () => {
+        $("set-update-chk").checked == false;
+        const datetime = $("adjust").value;
+        console.log(datetime);
+        $("response").innerHTML = datetime.replace("T", "@");
+        TIME_send(datetime);
+      });
+      function addZero(i) {
+        if (i < 10) {
+          i = "0" + i;
+        }
+        return i;
+      }
+      function hideElementsByClass(className) {
+        const elements = document.querySelectorAll(`.${className}`);
+        elements.forEach((element) => {
+          element.style.display = "none";
+        });
+      }
+
+      function getCookie(cname) {
+        let name = cname + "=";
+        let decodedCookie = decodeURIComponent(document.cookie);
+        let ca = decodedCookie.split(";");
+        for (let i = 0; i < ca.length; i++) {
+          let c = ca[i];
+          while (c.charAt(0) == " ") {
+            c = c.substring(1);
+          }
+          if (c.indexOf(name) == 0) {
+            return c.substring(name.length, c.length);
+          }
+        }
+        return "";
+      }
+
+      function TIME_send(sendstring) {
+        var msg = {
+          type: "TIME",
+          datetime: sendstring,
+        };
+        console.log("<-TIME: " + sendstring);
+        Socket.send(JSON.stringify(msg));
+        
+      }
+
+      function processCommand(event) {
+        var obj = JSON.parse(event.data);
+        var type = obj.type;
+        if (type.localeCompare("status") == 0) {
+          var l_status = new Array(8);
+          l_status = obj.value;
+          $("real-time-clock").innerHTML = dspStr.intClock + " " + l_status[7];
+        } else if (type.localeCompare("welcome") == 0) {
+          var l_welcome = new Array(32);
+          l_welcome = obj.value;
+          $("real-time-clock").innerHTML = dspStr.intClock + " " + l_welcome[30];
+          console.log("->welcome:" + l_welcome[30]);
+        } else if (type.localeCompare("file") == 0) {
+          l_part = obj.value;
+          l_message = dspStr[l_part];
+          $("list-content").innerHTML = l_message;
+          console.log("->file: " + l_message);
+        } else if (type.localeCompare("message") == 0) {
+          l_part = obj.value;
+          $("list-content").innerHTML = l_part;
+          console.log("->message: " + l_part);
+        }
+      }
+
+      window.onload = function (event) {
+        init();
+      };
+    </script>
+  </body>
+</html>
