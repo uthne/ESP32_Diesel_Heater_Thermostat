@@ -306,11 +306,11 @@ const char* temp_file   = "/temp.txt";   // temporary storege during soft restar
    char *cstr = str.data(); OR const char *cstr = str.c_str();
 */
 // Access Point:
-String assid     = "THERMOMETER";
+String assid     = "THERMOSTAT";
 String apassword = "dieselheat";  //can be NULL for no password
 // Default WIFI CLIENT. Can be overwritten from prefs file.
-String cssid     = "uthne";
-String cpassword = "Aass1111";
+String cssid     = "MyHomeNet";
+String cpassword = "MyPassword";
 
 bool wifiConnect = false; // if connected as WiFi client
 unsigned long lastWebUpdate = 0;
