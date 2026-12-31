@@ -17,3 +17,5 @@ On initial startup, the controller creates its own Wi-Fi access point. You must 
 Briefly pressing button number 5, typically the center button, will display the network name, password, and IP address on the OLED screen.
 
 The operating principle of the thermostat is relatively simple. Set your desired temperature and allowable temperature swing in either Celsius or Fahrenheit, and then activate the thermostat. The thermostat will automatically start and stop the heater as needed to maintain the desired temperature.
+
+You can adjust the temperature and allowed temperature swing at any time, but adjustments made while the thermostat is active are temporary and not stored as default setting.
