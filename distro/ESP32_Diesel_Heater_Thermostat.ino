@@ -98,9 +98,9 @@ const unsigned long OLED_TIMEOUT_MS       = 300000UL;   // turn off screen after
 */
 const int BUTTON_PINS_1 = 32;
 const int BUTTON_PINS_2 = 33;
-const int BUTTON_PINS_3 = 26;
-const int BUTTON_PINS_4 = 27;
-const int BUTTON_PINS_5 = 23;
+const int BUTTON_PINS_3 = 23;
+const int BUTTON_PINS_4 = 26;
+const int BUTTON_PINS_5 = 27;
 const int RF_TX_PIN = 17;
 const int RF_RX_PIN = 16;
 const int ACTIVE_LIGHT_OUT   = 18;
@@ -113,12 +113,12 @@ const int HEATER_LIGHT_OUT   = 19;
   Long on / long off (1s / 1s).      = Wifi/AP fail
 */
 
-bool buttonState1     = HIGH;
 bool buttonState2     = HIGH;
 bool buttonState3     = HIGH;
 bool buttonState4     = HIGH;
 bool buttonState5     = HIGH;
-bool lastButtonState5 = HIGH;
+bool buttonState1     = HIGH;
+bool lastbuttonState1 = HIGH;
 
 bool was_sw_reset     = false;    // was software reset?
 bool adjustHasChanged = false;    // if adjustments to temperature setting or scale (Celsius/Farenheit)
@@ -306,11 +306,11 @@ const char* temp_file   = "/temp.txt";   // temporary storege during soft restar
    char *cstr = str.data(); OR const char *cstr = str.c_str();
 */
 // Access Point:
-String assid     = "THERMOSTAT";
+String assid     = "THERMOMETER";
 String apassword = "dieselheat";  //can be NULL for no password
 // Default WIFI CLIENT. Can be overwritten from prefs file.
-String cssid     = "MyHomeNet";
-String cpassword = "MyPassword";
+String cssid     = "uthne";
+String cpassword = "Aass1111";
 
 bool wifiConnect = false; // if connected as WiFi client
 unsigned long lastWebUpdate = 0;
@@ -327,11 +327,11 @@ void setup() {
 
 
   // inputs and outputs
-  pinMode(BUTTON_PINS_1, INPUT_PULLUP);
   pinMode(BUTTON_PINS_2, INPUT_PULLUP);
   pinMode(BUTTON_PINS_3, INPUT_PULLUP);
   pinMode(BUTTON_PINS_4, INPUT_PULLUP);
-  pinMode(BUTTON_PINS_5, INPUT);
+  pinMode(BUTTON_PINS_5, INPUT_PULLUP);
+  pinMode(BUTTON_PINS_1, INPUT_PULLUP);
   // 433 MHz modules
   pinMode(RF_RX_PIN, INPUT);  // 433 MHz receiver
   pinMode(RF_TX_PIN, OUTPUT); // 433 MHz transmitter
@@ -425,12 +425,12 @@ void setup() {
       Button UP (1) forces WiFi, overiding "Do not connect to WiFi" – setting in prefs
       Button DOWN (3) skips WiFi setup, and forces Access Point mode.
   */
-  buttonState1 = digitalRead(BUTTON_PINS_1);
   buttonState2 = digitalRead(BUTTON_PINS_2);
+  buttonState3 = digitalRead(BUTTON_PINS_3);
 
 
   // Try to connect to WiFi
-  if ((buttonState1 == LOW || NoWifi == 0) && buttonState2 == HIGH) {
+  if ((buttonState2 == LOW || NoWifi == 0) && buttonState3 == HIGH) {
 
     readWifiPrefs(LittleFS, wifi_prefs);
     const char *ssid = cssid.c_str();
@@ -537,7 +537,7 @@ void setup() {
       display.print(WiFi.softAPIP());
       display.display();
     }
-    buttonState1 == HIGH;
+    buttonState2 == HIGH;
   }
 
 
@@ -573,10 +573,10 @@ void setup() {
 
 
   // confirm button press with light and wait for button release
-  while (digitalRead(BUTTON_PINS_1) == LOW) {
+  while (digitalRead(BUTTON_PINS_2) == LOW) {
     digitalWrite(ACTIVE_LIGHT_OUT, HIGH);
   }
-  while (digitalRead(BUTTON_PINS_2) == LOW) {
+  while (digitalRead(BUTTON_PINS_3) == LOW) {
     digitalWrite(ACTIVE_LIGHT_OUT, HIGH);
   }
   digitalWrite(ACTIVE_LIGHT_OUT, LOW);
@@ -752,13 +752,13 @@ void checkHeating() {
 // 3.
 void checkButtons() {
 
-  buttonState1 = digitalRead(BUTTON_PINS_1);
   buttonState2 = digitalRead(BUTTON_PINS_2);
   buttonState3 = digitalRead(BUTTON_PINS_3);
   buttonState4 = digitalRead(BUTTON_PINS_4);
+  buttonState5 = digitalRead(BUTTON_PINS_5);
 
-  if (buttonState1 == LOW || buttonState2 == LOW
-      || buttonState3 == LOW || buttonState4 == LOW) {
+  if (buttonState2 == LOW || buttonState3 == LOW
+      || buttonState4 == LOW || buttonState5 == LOW) {
 
     if (oledSleeping == true) {
       wakeOLED();
@@ -766,29 +766,29 @@ void checkButtons() {
       delay(1000);
     }
     else {
-      if (buttonState1 == LOW && KeyLock == 0) {
+      if (buttonState2 == LOW && KeyLock == 0) {
         if (MaxValue < MaxTemp) MaxValue += 1;
         delay(BUTTON_REPEAT_DELAY);
         adjustHasChanged = true;
         lastOledActivity = millis();
       }
-      if (buttonState2 == LOW && KeyLock == 0) {
+      if (buttonState3 == LOW && KeyLock == 0) {
         if (MaxValue > MinTemp) MaxValue -= 1;
         delay(BUTTON_REPEAT_DELAY);
         adjustHasChanged = true;
         lastOledActivity = millis();
       }
-      if (buttonState3 == LOW && KeyLock == 0) {
+      if (buttonState4 == LOW && KeyLock == 0) {
         if (SwingValue > MinSwing) SwingValue -= 1;
         delay(BUTTON_REPEAT_DELAY);
         adjustHasChanged = true;
         lastOledActivity = millis();
       }
-      if (buttonState3 == LOW && KeyLock != 0 && lastInfoScreen != 0) {
+      if (buttonState4 == LOW && KeyLock != 0 && lastInfoScreen != 0) {
         KeyLock = 0;
         delay(BUTTON_REPEAT_DELAY);
       }
-      if (buttonState4 == LOW && KeyLock == 0) {
+      if (buttonState5 == LOW && KeyLock == 0) {
         if (SwingValue < MaxSwing) SwingValue += 1;
         delay(BUTTON_REPEAT_DELAY);
         adjustHasChanged = true;
@@ -799,31 +799,31 @@ void checkButtons() {
 }
 void checkStartButton() {
   // More functions will be added to this button later
-  buttonState5 = digitalRead(BUTTON_PINS_5);
+  buttonState1 = digitalRead(BUTTON_PINS_1);
 
   // prevent crossfeed due to 3.3 volt drop
-  if (buttonState1 == LOW || buttonState2 == LOW
-      || buttonState3 == LOW || buttonState4 == LOW)
+  if (buttonState2 == LOW || buttonState3 == LOW
+      || buttonState4 == LOW || buttonState5 == LOW)
     return;
 
 
   if (oledSleeping == true) {
-    if (buttonState5 == LOW) {
+    if (buttonState1 == LOW) {
       wakeOLED();
       updateDisplay();
       delay(1000);
     }
   } else {
-    if (buttonState5 == LOW && lastButtonState5 == HIGH) {
+    if (buttonState1 == LOW && lastbuttonState1 == HIGH) {
       pressedTime = millis();
     }
-    if (buttonState5 == HIGH && lastButtonState5 == LOW) {
+    if (buttonState1 == HIGH && lastbuttonState1 == LOW) {
       if (millis() - pressedTime >= SHORT_PRESS_MS) {
         lastSetupScreen = 0;
         lastInfoScreen = 0;
         pressedTime = 0;
-        buttonState5 == HIGH;
-        lastButtonState5 == HIGH;
+        buttonState1 == HIGH;
+        lastbuttonState1 == HIGH;
         if (KeyLock == 0) {
           thermoActive();
         }
@@ -838,12 +838,12 @@ void checkStartButton() {
           lastInfoScreen = millis();
           lastSetupScreen = 0;
         }
-        buttonState5 == HIGH;
-        lastButtonState5 == HIGH;
+        buttonState1 == HIGH;
+        lastbuttonState1 == HIGH;
       }
       lastOledActivity = millis();
     }
-    lastButtonState5 = buttonState5;
+    lastbuttonState1 = buttonState1;
   }
 
 }
