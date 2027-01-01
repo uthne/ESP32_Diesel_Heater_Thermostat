@@ -778,15 +778,15 @@ void checkButtons() {
         adjustHasChanged = true;
         lastOledActivity = millis();
       }
+      if (buttonState3 == LOW && KeyLock != 0 && lastInfoScreen != 0) {
+        KeyLock = 0;
+        delay(BUTTON_REPEAT_DELAY);
+      }
       if (buttonState4 == LOW && KeyLock == 0) {
         if (SwingValue > MinSwing) SwingValue -= 1;
         delay(BUTTON_REPEAT_DELAY);
         adjustHasChanged = true;
         lastOledActivity = millis();
-      }
-      if (buttonState4 == LOW && KeyLock != 0 && lastInfoScreen != 0) {
-        KeyLock = 0;
-        delay(BUTTON_REPEAT_DELAY);
       }
       if (buttonState5 == LOW && KeyLock == 0) {
         if (SwingValue < MaxSwing) SwingValue += 1;
