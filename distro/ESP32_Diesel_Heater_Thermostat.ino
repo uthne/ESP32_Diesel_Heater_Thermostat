@@ -98,7 +98,7 @@ const unsigned long OLED_TIMEOUT_MS       = 300000UL;   // turn off screen after
 */
 const int BUTTON_PINS_1 = 32;
 const int BUTTON_PINS_2 = 33;
-const int BUTTON_PINS_3 = 23;
+const int BUTTON_PINS_3 = 25;
 const int BUTTON_PINS_4 = 26;
 const int BUTTON_PINS_5 = 27;
 const int RF_TX_PIN = 17;
